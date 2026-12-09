@@ -1,13 +1,13 @@
-from typing import LiteralString, Any
-from pydantic import BaseModel
+from typing import LiteralString, Any, TypeVar, Callable
 import psycopg
 from psycopg.rows import class_row
 from psycopg.conninfo import make_conninfo
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from collections.abc import AsyncIterator
 import psycopg_pool
 import os
+
+T = TypeVar('T')
 
 db_user=os.getenv('POSTGRES_USER')
 db_password=os.getenv('POSTGRES_PASSWORD')
@@ -41,8 +41,8 @@ async def query_db(
 	 	conn: psycopg.AsyncConnection[Any],
 		query: LiteralString, 
 		args: tuple,
-		row_type: type
-	)-> list | None:
+		row_type: type[T] = dict
+	)-> list[T] | None:
 	async with conn.cursor(row_factory=class_row(row_type)) as cur:
 		await cur.execute(query, args)
 
