@@ -1,6 +1,6 @@
 services:
   postgresql:
-    container_name: postgres
+    container_name: postgresql
     image: postgres:17.12-alpine3.24
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -8,10 +8,9 @@ services:
       POSTGRES_DB: coldchaindb
       KC_DB_USERNAME: ${KC_DB_USERNAME}
       KC_DB_PASSWORD: ${KC_DB_PASSWORD}
-    expose: ["5432"]
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh
+      - ./db:/docker-entrypoint-initdb.d/
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d coldchaindb"]
       interval: 1m30s
@@ -54,6 +53,20 @@ services:
       - postgresql
       - keycloak
     restart: unless-stopped
+
+  fastapi:
+    build: 
+      context: backend/
+      dockerfile: Dockerfile
+    container_name: fastapi
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    expose:
+      - 8000
+    depends_on:
+      postgresql:
+        condition: service_healthy
 
 volumes:
   postgres_data:
