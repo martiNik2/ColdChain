@@ -10,7 +10,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
 EOSQL
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f ""$SCRIPT_DIR"/schema/tables.sql";
-for sql_file in "$SCRIPT_DIR"/procedures/*.sql; do
+for sql_file in "$SCRIPT_DIR"/db_functions/*.sql; do
 	psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f "$sql_file";
 done
 
