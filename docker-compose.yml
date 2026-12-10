@@ -65,7 +65,8 @@ services:
     expose:
       - 8000
     depends_on:
-      - postgresql
+      postgresql:
+        condition: service_healthy
 
 volumes:
   postgres_data:
