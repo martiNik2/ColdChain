@@ -53,7 +53,7 @@ async def create_logger(
 
 		return logger[0]
 
-@loggers_router.post('/loggers/{logger_id}', response_model=Logger)
+@loggers_router.put('/loggers/{logger_id}', response_model=Logger)
 async def update_logger(
 	logger_id: uuid.UUID,
 	calibration_date: Annotated[

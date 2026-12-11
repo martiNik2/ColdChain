@@ -1,5 +1,8 @@
+import type { CalendarDateString, IsoTimestampString } from "./date-types"
+
 export type Role = 'admin' |'dispatcher' |'quality_officer' |'receiver'	
-export type ShipmentState = 'created' | 'in-transit' | 'delivered' | 'quarantined' | 'accepted' | 'discarded'
+export type ShipmentState = 'created' | 'in-transit' 
+| 'delivered' | 'quarantined' | 'accepted' | 'discarded'
 
 
 export type User = {
@@ -15,17 +18,17 @@ export type AuditEntry = {
 	actorId: string,
 	action: string,
 	target: string,
-	timestamp: string
+	timestamp: IsoTimestampString
 }
 
 export type Logger = {
 	id: string,
-	calibrationDate: string //ISO string: yyyy-mm-dd
+	calibration_date: CalendarDateString
 }
 
 export type Reading = {
-	shipmentId: string,
-	time: string,
+	shipment_id: string,
+	time: IsoTimestampString,
 	temperature: number
 }
 
@@ -36,10 +39,10 @@ export type Shipment = {
 	doses: number,
 	origin: string,
 	destination: string,
-	loggerId: string,
-	expectedArrival: string,
+	logger_id: string,
+	expected_arrival: IsoTimestampString,
 	state: ShipmentState,
 	excursion: boolean,
-	arrivalTemperature?: number,
-	releaseActorId?: string
+	arrival_temperature?: number,
+	release_actor_id?: string
 }

@@ -1,23 +1,22 @@
 import { useAuth } from "react-oidc-context";
 import LoadingPage from "./Loading";
 import ErrorPage from "./Error";
-import type { Logger } from "../types/domain-types";
 import { isCalibrationExpired } from "../utils/calibration-date";
 import Button from "../components/Button";
 import type { CreateShipmentDTO } from "../types/dtos";
-
-const test_loggers = [
-	{ id: "20432", calibrationDate: "2010-03-12" },
-	{ id: "324092", calibrationDate: "2012-10-10" },
-	{ id: "342498", calibrationDate: "2020-02-24" },
-	{ id: "wjeij3", calibrationDate: "2025-12-24" },
-	{ id: "ajioejf", calibrationDate: "2026-05-17" },
-] as Logger[]
+import { datetimeLocalToIso, isoToDateLocal } from "../utils/date";
+import { useQuery } from "@tanstack/react-query";
+import { getLoggersRequest } from "../queries/logger-queries";
 
 export default function CreateShipmentPage(){
 	const auth = useAuth()
+	const { isPending, isFetching, error, data: loggers } = useQuery({
+		queryKey: ['loggers'],
+		queryFn: getLoggersRequest,
+		enabled: auth.isAuthenticated
+	})
 
-	if (auth.isLoading){
+	if (auth.isLoading || isPending || isFetching){
 		return <LoadingPage/>
 	}
 
@@ -29,11 +28,22 @@ export default function CreateShipmentPage(){
 		/>
 	}
 
-	const availableLoggers = test_loggers.filter((logger)=>
-		isCalibrationExpired(logger.calibrationDate)===false
+	if (error){
+		return <ErrorPage
+		status_code={500}
+		error_message={error.message}
+		error_description={String(error?.cause ?? 'An unknown error has occurred')}
+		/>
+	}
+
+	const availableLoggers = loggers?.filter((logger)=>
+		isCalibrationExpired(logger.calibration_date)===false
 	)
 
 	const handleSubmit = async (formData: FormData)=>{
+		const expectedArrival = String(formData.get('expectedArrival')).trim()
+		const isoExpectedArrival = datetimeLocalToIso(expectedArrival)
+
 		const createShipment = {
 			product: String(formData.get('product')).trim(),
 			lots: String(formData.get('lots')).trim(),
@@ -41,7 +51,7 @@ export default function CreateShipmentPage(){
 			origin: String(formData.get('origin')).trim(),
 			destination: String(formData.get('destination')).trim(),
 			loggerId: String(formData.get('loggerId')).trim(),
-			expectedArrival: String(formData.get('expectedArrival')).trim(),
+			expected_arrival: isoExpectedArrival
 		} as CreateShipmentDTO
 
 		console.log(createShipment)
@@ -127,14 +137,14 @@ export default function CreateShipmentPage(){
 				>
 					<option value="" disabled>select a logger</option>
 					{
-						availableLoggers.length==0
+						availableLoggers?.length==0
 						? <option value="empty" disabled>
 							No loggers available. Register loggers to use
 						</option>
 						:
-						availableLoggers.map((logger)=>
+						availableLoggers?.map((logger)=>
 						<option key={logger.id} value={logger.id}>
-							#{logger.id.slice(0,5)}... - Calibrated {logger.calibrationDate}
+							#{logger.id.slice(0,5)}... - Calibrated {isoToDateLocal(logger.calibration_date)}
 						</option>
 						)
 					}
