@@ -29,7 +29,7 @@ services:
       KC_DB: postgres
       KC_DB_USERNAME: ${KC_DB_USERNAME}
       KC_DB_PASSWORD: ${KC_DB_PASSWORD}
-      KC_DB_URL: jdbc:postgresql://postgres:5432/kc_auth
+      KC_DB_URL: jdbc:postgresql://postgresql:5432/kc_auth
       KC_HTTP_RELATIVE_PATH: /auth
       KC_HTTP_ENABLED: "true"
       KC_PROXY_HEADERS: xforwarded

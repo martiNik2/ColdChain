@@ -23,3 +23,35 @@
 	--color-warning: #d97706;
 	--color-excursion: #dc2626;
 }
+
+@keyframes alert-in {
+	from {
+		opacity: 0;
+		transform: translateY(-0.5rem);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-alert-in {
+	animation: alert-in 180ms ease-in;
+}
+
+@keyframes alert-out {
+	from {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	to {
+		opacity: 0;
+		transform: translateY(0.5rem);
+	}
+}
+
+.animate-alert-out {
+	animation: alert-out 180ms ease-out forwards;
+}
