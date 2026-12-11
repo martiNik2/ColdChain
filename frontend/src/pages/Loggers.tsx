@@ -1,31 +1,33 @@
 import { useAuth } from "react-oidc-context";
 import LoggerCard from "../components/LoggerCard";
-import type { Logger } from "../types/domain-types";
 import LoadingPage from "./Loading";
 import ErrorPage from "./Error";
 import Button from "../components/Button";
 import { useState } from "react";
 import Dialog from "../components/Dialog";
 import type { CalendarDateString } from "../types/date-types";
+import { useQuery } from "@tanstack/react-query";
+import {
+	getLoggersRequest,
+	useCreateLoggerMutation,
+	useUpdateLoggerMutation
+} from "../queries/logger-queries";
+import Alert, { type AlertProps } from "../components/Alert";
 
-
-const test_loggers = [
-	{ id: "20432", calibrationDate: "24020492" },
-	{ id: "324092", calibrationDate: "3294082" },
-	{ id: "342498", calibrationDate: "wjeri32" },
-	{ id: "wjeij3", calibrationDate: "28hjf" },
-	{ id: "ajioejf", calibrationDate: "jfwoie3" },
-] as Logger[]
 
 
 export default function LoggersPage() {
-	const [loggers, setLoggers] = useState<Logger[]>(test_loggers)
 	const [createLoggerDialog, setCreateLoggerDialog] = useState(false)
+	const [alert, setAlert] = useState<AlertProps | null>(null)
 	const auth = useAuth()
+	const updateLoggerMutation = useUpdateLoggerMutation()
+	const createLoggerMutation = useCreateLoggerMutation()
 
-	if (auth.isLoading) {
-		return <LoadingPage />
-	}
+	const {isPending, isFetching, data: loggers, error} = useQuery({
+		queryKey:['loggers'],
+		queryFn: getLoggersRequest,
+		enabled: auth.isAuthenticated
+	})
 
 	if (!auth.isAuthenticated || auth.error) {
 		return (
@@ -37,20 +39,61 @@ export default function LoggersPage() {
 		)
 	}
 
-	const updateCalibration = (id: string, date: CalendarDateString) => {
-		setLoggers(
-			prev => prev.map(i => i.id === id ? { ...i, calibrationDate: date } : i)
+	if (isPending || isFetching || auth.isLoading){
+		return <LoadingPage />
+	}	
+
+	if (error || !loggers){
+		return (
+			<ErrorPage
+				status_code={500}
+				error_message={error?.message ?? 'Internal server error'}
+				error_description={
+					error 
+					? String(error.cause ?? 'an unknown error has occurred')
+					: 'An unknown error has occurred'
+				}
+			/>
+		)
+	}
+
+	const updateLogger = (id: string, date: CalendarDateString) => {
+		updateLoggerMutation.mutate(
+			{ id, date },
+			{
+				onSuccess: () => setAlert({
+					variant: 'success',
+					title: 'Success!',
+					message: 'Logger updated successfully'
+				}),
+				onError: (error) => setAlert({
+					variant: 'error',
+					title: 'Failed to update logger',
+					message: error?.message
+				})
+			}
 		)
 	}
 
 	const createLogger = (formData: FormData) => {
 		const date = String(formData.get('calibrationDate') ?? "") 
-		const newLogger = { id: String(Math.random() * 100), calibrationDate: date } as Logger
-		setLoggers((prev) => [...prev, newLogger])
+		createLoggerMutation.mutate(
+			{calibration_date: date},
+			{
+				onSuccess: () => setAlert({
+					variant: 'success',
+					title: 'Success!',
+					message: 'Logger created successfully'
+				}),
+				onError: (error) => setAlert({
+					variant: 'error',
+					title: 'Failed to create logger',
+					message: error?.message
+				})
+			}
+		)
 		setCreateLoggerDialog(false)
 	}
-
-
 
 	return (
 		<div className="p-4 space-y-8 md:space-y-0 md:grid md:grid-cols-3 md:gap-6">
@@ -58,6 +101,13 @@ export default function LoggersPage() {
 				<h1 className="text-3xl font-semibold">
 					Loggers
 				</h1>
+				{ alert && 
+				<Alert
+				key={`${alert.variant}-${alert.title ?? ""}-${alert.message}`}
+				message={alert?.message}
+				title={alert?.title}
+				variant={alert?.variant}
+				/>}
 				<Dialog
 					isDialogOpen={createLoggerDialog}
 					onClose={() => setCreateLoggerDialog(false)}
@@ -80,7 +130,11 @@ export default function LoggersPage() {
 			{
 				loggers.length > 0 ?
 					loggers.map((logger) => (
-						<LoggerCard key={logger.id} logger={logger} onCalibrationChange={updateCalibration} />
+						<LoggerCard
+						key={logger.id}
+						logger={logger}
+						onCalibrationChange={updateLogger}
+						/>
 					))
 					: <div className="text-center text-xl md:col-span-3">No loggers available.</div>
 			}
