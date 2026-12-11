@@ -47,7 +47,7 @@ export default function LoggerCard({ logger, onCalibrationChange }: LoggerCardPr
 						Calibration date
 					</dt>
 					<dd className="font-semibold text-sm text-slate-900 text-right">
-						{logger.calibrationDate}
+						{logger.calibration_date}
 					</dd>
 				</div>
 				<div className="flex flex-row items-baseline justify-between text-lg gap-4 py-2 first:pt-0 last:pb-0 md:col-span-2">
@@ -55,7 +55,7 @@ export default function LoggerCard({ logger, onCalibrationChange }: LoggerCardPr
 						Expired
 					</dt>
 					<dd className="font-semibold text-sm text-slate-900 text-right">
-						{isCalibrationExpired(logger.calibrationDate) ? 'Yes' : 'No'}
+						{isCalibrationExpired(logger.calibration_date) ? 'Yes' : 'No'}
 					</dd>
 				</div>
 				<div className="flex flex-row justify-center md:col-span-2">
