@@ -23,11 +23,11 @@ export type AuditEntry = {
 
 export type Logger = {
 	id: string,
-	calibrationDate: CalendarDateString
+	calibration_date: CalendarDateString
 }
 
 export type Reading = {
-	shipmentId: string,
+	shipment_id: string,
 	time: IsoTimestampString,
 	temperature: number
 }
@@ -39,10 +39,10 @@ export type Shipment = {
 	doses: number,
 	origin: string,
 	destination: string,
-	loggerId: string,
-	expectedArrival: IsoTimestampString,
+	logger_id: string,
+	expected_arrival: IsoTimestampString,
 	state: ShipmentState,
 	excursion: boolean,
-	arrivalTemperature?: number,
-	releaseActorId?: string
+	arrival_temperature?: number,
+	release_actor_id?: string
 }

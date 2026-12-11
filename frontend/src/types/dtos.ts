@@ -7,5 +7,5 @@ export type CreateShipmentDTO = {
 	origin: string
 	destination: string
 	loggerId: string
-	expectedArrival: IsoTimestampString
+	expected_arrival: IsoTimestampString
 }

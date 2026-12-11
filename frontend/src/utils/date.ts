@@ -1,6 +1,5 @@
-import { format, isValid, parseISO} from 'date-fns'
+import { format, parseISO} from 'date-fns'
 import type {
-	CalendarDateString,
 	IsoTimestampString,
 	DatetimeLocalString
 } from '../types/date-types'
