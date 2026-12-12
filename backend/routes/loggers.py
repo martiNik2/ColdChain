@@ -7,7 +7,7 @@ import data.data_access as d
 import uuid
 import utils.logger_utils as l
 
-loggers_router=APIRouter()
+loggers_router=APIRouter(tags=['Loggers'])
 
 @loggers_router.get('/loggers', response_model=list[Logger])
 async def get_loggers():
@@ -53,7 +53,7 @@ async def create_logger(
 
 		return logger[0]
 
-@loggers_router.put('/loggers/{logger_id}', response_model=Logger)
+@loggers_router.put('/loggers/{id}', response_model=Logger)
 async def update_logger(
 	logger_id: uuid.UUID,
 	calibration_date: Annotated[
