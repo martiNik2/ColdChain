@@ -11,6 +11,9 @@ RETURNS SETOF shipments
 LANGUAGE plpgsql
 AS $$
 BEGIN
+	UPDATE loggers
+	SET active_on_shipment = true
+	WHERE id = s_logger_id;
 	RETURN QUERY
 	INSERT INTO shipments(product, lots, doses, origin, destination, logger_id, expected_arrival)
 	VALUES (s_product, s_lots, s_doses, s_origin, s_destination, s_logger_id, s_expected_arrival)

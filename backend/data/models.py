@@ -8,6 +8,7 @@ ShipmentState = Literal['created','in-transit','delivered','quarantined','accept
 class Logger(BaseModel):
 	id: uuid.UUID
 	calibration_date: datetime.date
+	active_on_shipment: bool
 
 class User(BaseModel):
 	id: uuid.UUID 
