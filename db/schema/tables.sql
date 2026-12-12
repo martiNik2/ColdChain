@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS loggers(
 	id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-	calibration_date DATE
+	calibration_date DATE,
+	active_on_shipment BOOLEAN DEFAULT false
 );
 
 CREATE TABLE IF NOT EXISTS shipments(

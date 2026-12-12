@@ -1,8 +1,17 @@
+import datetime
 import uuid
-from pydantic import BaseModel, Field, AwareDatetime
+from fastapi import Body
+from pydantic import AfterValidator, BaseModel, Field, AwareDatetime
 from typing import Annotated
 from data.models import ShipmentState
+import utils.logger_utils as l
 
+
+
+class UpdateLoggerDTO(BaseModel):
+	id: uuid.UUID
+	calibration_date: Annotated[datetime.date | None, AfterValidator(l.check_calibration_date)] = None
+	active_on_shipment: bool
 
 class CreateShipmentDTO(BaseModel):
 	product: str

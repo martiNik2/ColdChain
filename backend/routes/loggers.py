@@ -2,6 +2,7 @@ import datetime
 from typing import Annotated
 from pydantic import AfterValidator
 from fastapi import APIRouter, HTTPException, status, Body
+from data.dtos import UpdateLoggerDTO
 from data.models import Logger
 import data.data_access as d
 import uuid
@@ -12,15 +13,26 @@ loggers_router=APIRouter(tags=['Loggers'])
 @loggers_router.get('/loggers', response_model=list[Logger])
 async def get_loggers():
 	async with d.get_transaction() as tr:
-		loggers=await d.query_db(tr, 'SELECT * FROM loggers',(), Logger)
+		loggers=await d.query_db(
+			tr,
+			'SELECT * FROM loggers',
+			(),
+			Logger
+		)
+
 		return loggers
 
 @loggers_router.get('/loggers/{id}', response_model=Logger)
 async def get_logger(id:uuid.UUID):
 	async with d.get_transaction() as tr:
-		logger=await d.query_db(tr, 'SELECT * FROM loggers WHERE id = %s', (id,), Logger)
+		logger=await d.query_db(
+			tr,
+			'SELECT * FROM loggers WHERE id = %s',
+			(id,),
+			Logger
+		)
 
-		if logger == None or len(logger)==0:
+		if not logger:
 			raise HTTPException(
 				status_code=status.HTTP_404_NOT_FOUND,
 				detail=f"logger with id {id} was not found."
@@ -53,20 +65,13 @@ async def create_logger(
 
 		return logger[0]
 
-@loggers_router.put('/loggers/{id}', response_model=Logger)
-async def update_logger(
-	logger_id: uuid.UUID,
-	calibration_date: Annotated[
-		datetime.date,
-		Body(embed=True),
-		AfterValidator(l.check_calibration_date)
-		]
-	):
+@loggers_router.put('/loggers', response_model=Logger)
+async def update_logger(logger: UpdateLoggerDTO):
 	async with d.get_transaction() as tr:
 		db_logger = await d.query_db(
 			tr,
 			'SELECT * FROM loggers WHERE id = %s',
-			(logger_id,),
+			(logger.id,),
 			Logger
 		)
 
@@ -78,8 +83,8 @@ async def update_logger(
 
 		updated_logger = await d.query_db(
 			tr,
-			'SELECT * FROM update_logger(%s,%s)',
-			(logger_id, calibration_date),
+			'SELECT * FROM update_logger(%s,%s,%s)',
+			tuple(logger.model_dump().values()),
 			Logger
 		)
 

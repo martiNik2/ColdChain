@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from data.models import Shipment
+from data.models import Logger, Shipment
 import datetime
 from typing import Annotated
 from pydantic import AfterValidator
@@ -52,6 +52,25 @@ async def get_shipment(id: uuid.UUID):
 @shipments_router.post('/shipments', response_model=Shipment, status_code=status.HTTP_201_CREATED)
 async def create_shipment(shipment: dto.CreateShipmentDTO):
 	async with d.get_transaction() as tr:
+		logger = await d.query_db(
+			tr,
+			'SELECT * FROM loggers WHERE id = %s',
+			(shipment.logger_id,),
+			Logger
+		)
+
+		if not logger:
+			raise HTTPException(
+				status_code=status.HTTP_404_NOT_FOUND,
+				detail='The logger was not found'
+			)
+
+		if logger[0].active_on_shipment == True:
+			raise HTTPException(
+				status_code=status.HTTP_400_BAD_REQUEST,
+				detail='The logger is already on an active shipment'
+			)
+
 		shipments = await d.query_db(
 			tr,
 			'SELECT * FROM create_shipment(%s,%s,%s,%s,%s,%s,%s)',
