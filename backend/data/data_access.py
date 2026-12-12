@@ -1,4 +1,4 @@
-from typing import LiteralString, Any, TypeVar, Callable
+from typing import AsyncGenerator, LiteralString, Any, TypeVar
 import psycopg
 from psycopg.rows import class_row
 from psycopg.conninfo import make_conninfo
