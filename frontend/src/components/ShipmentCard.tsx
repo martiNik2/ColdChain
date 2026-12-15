@@ -6,9 +6,10 @@ import { isoToDatetimeLocal } from "../utils/date";
 
 interface ShipmentCardProps {
 	shipment: Shipment
+	setId: (id: string) => void
 }
 
-export default function ShipmentCard({shipment} : ShipmentCardProps){
+export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
 	const expectedArrivalTime = isoToDatetimeLocal(shipment.expected_arrival)
 	const nav = useNavigate()
 
@@ -120,9 +121,11 @@ export default function ShipmentCard({shipment} : ShipmentCardProps){
 				<Button OnClick={()=> nav(`/shipments/${shipment.id}`)}>
 					View details
 				</Button>
-				<Button OnClick={()=> nav(`/shipments/${shipment.id}`)}>
+				{shipment.state == 'created' && <Button OnClick={()=> {setId(shipment.id)
+				console.log(shipment.id)}}>
 					Dispatch
 				</Button>
+				}
 			</div>
 		</dl>
 	)

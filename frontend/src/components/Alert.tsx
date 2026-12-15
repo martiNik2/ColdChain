@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { twMerge } from "tailwind-merge"
 
 const VariantClassNames : Record<MessageVariant, string> = {
@@ -21,10 +21,13 @@ export default function Alert({ variant = 'success', title, message } :AlertProp
 	const borderClass = VariantClassNames[variant]
 	const [animationClass, setAnimationClass] = useState('animate-alert-in')
 
-	const timer = window.setTimeout(()=>{
-		setAnimationClass('animate-alert-out')
-		window.clearTimeout(timer)
-	},ALERT_DURATION)
+	useEffect(()=>{
+		const outTimer = window.setTimeout(()=>{
+			setAnimationClass('animate-alert-out')
+		}, ALERT_DURATION)
+
+		return () => window.clearTimeout(outTimer)
+	}, [])
 
 	return (
 		<div className=

@@ -20,7 +20,7 @@ export default function LoggersPage() {
 	const [updateLoggerDialog, setUpdateLoggerDialog] = useState(false)
 	const [createLoggerDialog, setCreateLoggerDialog] = useState(false)
 	const [selectedLoggerId, setSelectedLoggerId] = useState<string | null>(null)
-	const [alert, setAlert] = useState<AlertProps | null>(null)
+	const [alert, setAlert] = useState<AlertProps & { id: number} | null>(null)
 	const auth = useAuth()
 	const updateLoggerMutation = useUpdateLoggerMutation()
 	const createLoggerMutation = useCreateLoggerMutation()
@@ -64,11 +64,13 @@ export default function LoggersPage() {
 			logger,
 			{
 				onSuccess: () => setAlert({
+					id: Date.now(),
 					variant: 'success',
 					title: 'Success!',
 					message: 'Logger updated successfully'
 				}),
 				onError: (error) => setAlert({
+					id: Date.now(),
 					variant: 'error',
 					title: 'Failed to update logger',
 					message: error?.message
@@ -83,11 +85,13 @@ export default function LoggersPage() {
 			{calibration_date: date},
 			{
 				onSuccess: () => setAlert({
+					id: Date.now(),
 					variant: 'success',
 					title: 'Success!',
 					message: 'Logger created successfully'
 				}),
 				onError: (error) => setAlert({
+					id: Date.now(),
 					variant: 'error',
 					title: 'Failed to create logger',
 					message: error?.message
@@ -135,10 +139,10 @@ export default function LoggersPage() {
 				</h1>
 				{ alert && 
 				<Alert
-				key={`${alert.variant}-${alert.title ?? ""}-${alert.message}`}
-				message={alert?.message}
-				title={alert?.title}
-				variant={alert?.variant}
+				key={alert.id}
+				message={alert.message}
+				title={alert.title}
+				variant={alert.variant}
 				/>}
 				<Dialog
 					isDialogOpen={createLoggerDialog}
