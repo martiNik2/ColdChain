@@ -23,12 +23,6 @@ async def get_shipments():
 			Shipment
 		)
 
-		if not shipments:
-			raise HTTPException(
-				status_code=status.HTTP_404_NOT_FOUND,
-				detail='No shipments found'
-			)
-
 		return shipments
 
 @shipments_router.get('/shipments/{id}', response_model=Shipment)
