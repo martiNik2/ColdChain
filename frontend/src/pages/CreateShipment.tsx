@@ -7,16 +7,23 @@ import type { CreateShipmentDTO } from "../types/dtos";
 import { datetimeLocalToIso, isoToDateLocal } from "../utils/date";
 import { useQuery } from "@tanstack/react-query";
 import { getLoggersRequest } from "../queries/logger-queries";
+import { useCreateShipmentMutation } from "../queries/shipment-queries";
+import { useState } from "react";
+import Alert, { ALERT_DURATION, type AlertProps } from "../components/Alert";
+import { useNavigate } from "react-router";
 
 export default function CreateShipmentPage(){
 	const auth = useAuth()
-	const { isPending, isFetching, error, data: loggers } = useQuery({
+	const navigate = useNavigate()
+	const [alert, setAlert] = useState<AlertProps | null>(null)
+	const createShipment = useCreateShipmentMutation()
+	const { isLoading, error, data: loggers } = useQuery({
 		queryKey: ['loggers'],
 		queryFn: getLoggersRequest,
 		enabled: auth.isAuthenticated
 	})
 
-	if (auth.isLoading || isPending || isFetching){
+	if (auth.isLoading || isLoading){
 		return <LoadingPage/>
 	}
 
@@ -44,20 +51,48 @@ export default function CreateShipmentPage(){
 		const expectedArrival = String(formData.get('expectedArrival')).trim()
 		const isoExpectedArrival = datetimeLocalToIso(expectedArrival)
 
-		const createShipment = {
+		const createShipmentData = {
 			product: String(formData.get('product')).trim(),
 			lots: String(formData.get('lots')).trim(),
 			doses: Number(formData.get('doses')),
 			origin: String(formData.get('origin')).trim(),
 			destination: String(formData.get('destination')).trim(),
-			loggerId: String(formData.get('loggerId')).trim(),
+			logger_id: String(formData.get('loggerId')).trim(),
 			expected_arrival: isoExpectedArrival
 		} as CreateShipmentDTO
+
+		createShipment.mutate(createShipmentData,{
+			onSuccess: () => {
+				setAlert({
+					title: 'Success!',
+					message: 'Shipment created successfully',
+					variant:'success'
+				})
+				const timeout = window.setTimeout(()=>{
+					navigate('/shipments')
+					window.clearTimeout(timeout)
+				}, ALERT_DURATION)
+			},
+			onError: (error) => setAlert({
+				message: error.message,
+				title: 'Error',
+				variant: 'error'
+			})
+		})
 
 		console.log(createShipment)
 	}
 
 	return (
+		<>
+		{ alert &&
+		<Alert
+		key={`${alert.variant}-${alert.title ?? ""}-${alert.message}`}
+		message={alert.message}	
+		title={alert.title}	
+		variant={alert.variant}	
+		/>
+		}
 		<form action={handleSubmit} className="p-4 bg-linear-to-t from-primary-tint to-primary/20 space-y-8 md:max-w-3xl md:mx-auto md:m-12 md:border md:border-active/30 md:rounded-xl md:shadow-sm">
 			<h1 className="text-3xl font-semibold">
 				Create shipment
@@ -166,5 +201,6 @@ export default function CreateShipmentPage(){
 				</Button>
 			</div>
 		</form>
+		</>
 	)
 }
