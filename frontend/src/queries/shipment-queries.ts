@@ -50,7 +50,7 @@ const updateShipmentsRequest = async (shipment: UpdateShipmentDTO) => {
 			headers: {
 				'Content-Type':'application/json'
 			},
-			method: 'POST',
+			method: 'PUT',
 			body: JSON.stringify(shipment)
 		}
 	)
