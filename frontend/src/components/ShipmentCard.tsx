@@ -121,8 +121,7 @@ export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
 				<Button OnClick={()=> nav(`/shipments/${shipment.id}`)}>
 					View details
 				</Button>
-				{shipment.state == 'created' && <Button OnClick={()=> {setId(shipment.id)
-				console.log(shipment.id)}}>
+				{shipment.state == 'created' && <Button OnClick={()=> setId(shipment.id)}>
 					Dispatch
 				</Button>
 				}
