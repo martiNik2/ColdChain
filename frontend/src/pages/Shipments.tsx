@@ -7,9 +7,12 @@ import { useNavigate } from "react-router"
 import { useQuery } from "@tanstack/react-query"
 import { getShipmentsRequest } from "../queries/shipment-queries"
 import Dialog from "../components/Dialog"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import type { UpdateShipmentDTO } from "../types/dtos"
 import { useUpdateShipmentMutation } from "../hooks/mutations"
+import { useProfileInfo } from "../hooks/useProfileInfo"
+import ShipmentFilter from "../components/ShipmentFilter"
+import ShipmentsOverview from "../components/ShipmentsOverview"
 
 export default function ShipmentsPage(){
 	const auth = useAuth()
@@ -38,8 +41,8 @@ export default function ShipmentsPage(){
 
 	if (!auth.isAuthenticated || auth.error){
 		return <ErrorPage status_code={401}
-		error_message="Unauthenticated"
-		error_description="You cannot view this page because you are not signed in."
+			error_message="Unauthenticated"
+			error_description="You cannot view this page because you are not signed in."
 		/>
 	}
 
@@ -95,18 +98,22 @@ export default function ShipmentsPage(){
 			</div>
 		</Dialog>
 		<div className="p-6">
-			<div className="flex flex-row pb-8 justify-between items-center">
-				<h1 className="text-3xl font-bold">
-					Shipments
-				</h1>
-				<Button OnClick={()=> nav('/shipments/create')}>
-					Create
-				</Button>
+			<div className="flex flex-col gap-6 pb-8 items-center">
+				<div className="flex flex-row justify-between items-center w-full">
+					<h1 className="text-3xl font-bold">
+						Shipments
+					</h1>
+					<Button OnClick={()=> nav('/shipments/create')}>
+						Create
+					</Button>
+				</div>
+				<ShipmentFilter stateFilter={stateFilter} setStateFilter={setStateFilter} />
+				<ShipmentsOverview shipments={shipments}/>
 			</div>
 			<div className="space-y-8">
 			{
-				shipments.length > 0
-				? shipments.map(
+				activeShipments.length > 0
+				? activeShipments.map(
 					(shipment)=>
 					<ShipmentCard key={shipment.id} shipment={shipment} setId={handleDispatchShipment}/>
 				)
