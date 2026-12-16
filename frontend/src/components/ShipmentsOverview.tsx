@@ -13,7 +13,8 @@ export default function ShipmentsOverview({ shipments }: ShipmentsOverviewProps)
 	}
 	
 	return (
-		<div className="w-full md:max-w-2xl p-4 border border-active/10 rounded-xl space-y-4 flex flex-col">
+		<div className="w-full md:max-w-2xl p-4 border border-active/40 rounded-xl space-y-4 flex flex-col">
+			<h2 className="text-xl text-center font-semibold">Shipments overview</h2>
 			<div className="flex justify-between">
 				<div>Total shipments:</div>
 				<div>{shipments.length}</div>

@@ -10,9 +10,9 @@ export default function ShipmentFilter({ stateFilter, setStateFilter }: FilterPr
 			<h3 className="text-center text-xl font-semibold">
 				Filter shipments
 			</h3>
-			<div className="flex flex-col gap-2 text-xl">
+			<div className="flex flex-col gap-2 text-xl p-2">
 				<div className="flex justify-around items-center">
-					<label className="text-base text-slate-600">Shipment state</label>
+					<label className="text-slate-600 text-lg">Shipment state</label>
 					<select
 						value={stateFilter ?? ""}
 						onChange={(event) =>
