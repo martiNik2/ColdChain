@@ -9,6 +9,8 @@ import { useQuery } from "@tanstack/react-query";
 import { getLoggersRequest } from "../queries/logger-queries";
 import { useCreateShipmentMutation } from "../hooks/mutations";
 import { useNavigate } from "react-router";
+import { useProfileInfo } from "../hooks/useProfileInfo";
+import { hasPermission } from "../types/auth-types";
 
 export default function CreateShipmentPage(){
 	const auth = useAuth()
@@ -19,6 +21,10 @@ export default function CreateShipmentPage(){
 		queryFn: getLoggersRequest,
 		enabled: auth.isAuthenticated
 	})
+	const { mainRole } = useProfileInfo()
+	const canCreate = hasPermission({role: mainRole}, "create:shipments")
+
+
 
 	if (auth.isLoading || isLoading){
 		return <LoadingPage/>
@@ -29,6 +35,14 @@ export default function CreateShipmentPage(){
 		status_code={401}
 		error_message="Unauthenticated"
 		error_description="You need to be signed in to use this page."
+		/>
+	}
+
+	if (!canCreate) {
+		return <ErrorPage
+			status_code={403}
+			error_message="Unauthorized"
+			error_description="You do not have the permissions required for this page"
 		/>
 	}
 

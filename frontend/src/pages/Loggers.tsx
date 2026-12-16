@@ -9,6 +9,8 @@ import { useQuery } from "@tanstack/react-query";
 import { getLoggersRequest } from "../queries/logger-queries";
 import type { UpdateLoggerDTO } from "../types/dtos";
 import { useCreateLoggerMutation, useUpdateLoggerMutation } from "../hooks/mutations";
+import { useProfileInfo } from "../hooks/useProfileInfo";
+import { hasPermission } from "../types/auth-types";
 
 
 
@@ -19,6 +21,9 @@ export default function LoggersPage() {
 	const auth = useAuth()
 	const updateLoggerMutation = useUpdateLoggerMutation()
 	const createLoggerMutation = useCreateLoggerMutation()
+	const {mainRole} = useProfileInfo()
+	const canCreate = hasPermission({ role:mainRole }, "create:loggers")
+	const canView = hasPermission({ role:mainRole }, "view:loggers")
 
 	const {isLoading, data: loggers, error} = useQuery({
 		queryKey:['loggers'],
@@ -52,6 +57,14 @@ export default function LoggersPage() {
 				}
 			/>
 		)
+	}
+
+	if (!canView) {
+		return <ErrorPage
+			status_code={403}
+			error_message="Unauthorized"
+			error_description="You do not have the permissions required for this page"
+		/>
 	}
 
 	const updateLogger = (logger: UpdateLoggerDTO) =>
@@ -115,9 +128,9 @@ export default function LoggersPage() {
 						/>
 					</div>
 				</Dialog>
-				<Button OnClick={() => setCreateLoggerDialog(true)}>
+				{canCreate && <Button OnClick={() => setCreateLoggerDialog(true)}>
 					Register logger
-				</Button>
+				</Button>}
 			</div>
 			{
 				loggers.length > 0 ?

@@ -13,6 +13,7 @@ import { useUpdateShipmentMutation } from "../hooks/mutations"
 import { useProfileInfo } from "../hooks/useProfileInfo"
 import ShipmentFilter from "../components/ShipmentFilter"
 import ShipmentsOverview from "../components/ShipmentsOverview"
+import { hasPermission } from "../types/auth-types"
 
 export default function ShipmentsPage(){
 	const auth = useAuth()
@@ -28,6 +29,7 @@ export default function ShipmentsPage(){
 
 		return destination
 	},[isReceiver, site])
+	const canView = hasPermission({role: mainRole}, "view:shipments")
 
 	const { isLoading, error, data: shipments} = useQuery({
 		queryKey: ['shipments', shipmentFilter],
@@ -58,6 +60,14 @@ export default function ShipmentsPage(){
 				}
 			/>
 		)
+	}
+
+	if (!canView) {
+		return <ErrorPage
+			status_code={403}
+			error_message="Unauthorized"
+			error_description="You do not have the permissions required for this page"
+		/>
 	}
 
 	const dispatchAction = (_formData: FormData) => {
