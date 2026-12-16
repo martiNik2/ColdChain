@@ -1,0 +1,31 @@
+import type { Shipment } from "../types/domain-types"
+
+interface ShipmentsOverviewProps {
+	shipments: Shipment[] | undefined
+}
+
+export default function ShipmentsOverview({ shipments }: ShipmentsOverviewProps){
+	
+	if (shipments===undefined || shipments.length===0){
+		return <div className="text-center p-4 border border-active/40 rounded-lg w-full md:max-w-2xl">
+			No data was found
+		</div>
+	}
+	
+	return (
+		<div className="w-full md:max-w-2xl p-4 border border-active/10 rounded-xl space-y-4 flex flex-col">
+			<div className="flex justify-between">
+				<div>Total shipments:</div>
+				<div>{shipments.length}</div>
+			</div>	
+			<div className="flex justify-between">
+				<div>Total excursions:</div>
+				<div>{shipments.filter((s)=> s.excursion===true).length}</div>
+			</div>	
+			<div className="flex justify-between">
+				<div>Percentage of excursion:</div>
+				<div>{(shipments.filter((s)=> s.excursion===true).length/shipments.length)*100}%</div>
+			</div>	
+		</div>
+	)
+}
