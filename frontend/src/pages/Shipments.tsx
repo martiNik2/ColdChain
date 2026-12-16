@@ -14,12 +14,21 @@ import { useUpdateShipmentMutation } from "../hooks/mutations"
 export default function ShipmentsPage(){
 	const auth = useAuth()
 	const nav = useNavigate()
+	const { site, mainRole } = useProfileInfo()
 	const shipmentMutation = useUpdateShipmentMutation()
 	const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null)
 	const [dialogOpen, setDialogOpen] = useState(false)
+	const [stateFilter, setStateFilter] = useState<string | undefined>(undefined)
+	const isReceiver = mainRole?.toLowerCase() === 'receiver'
+	const shipmentFilter = useMemo<string | undefined>(()=>{
+		const destination = isReceiver && site ? site : undefined
+
+		return destination
+	},[isReceiver, site])
+
 	const { isLoading, error, data: shipments} = useQuery({
-		queryKey: ['shipments'],
-		queryFn: getShipmentsRequest,
+		queryKey: ['shipments', shipmentFilter],
+		queryFn: () => getShipmentsRequest(shipmentFilter),
 		enabled: auth.isAuthenticated
 	})
 
@@ -66,6 +75,13 @@ export default function ShipmentsPage(){
 		setSelectedShipmentId(shipmentId)
 		setDialogOpen(true)
 	}
+
+	let activeShipments = shipments.filter((element)=> {
+		if (stateFilter===undefined || stateFilter==='')
+			return true
+
+		return element.state === stateFilter
+	})
 
 	return (
 		<>
