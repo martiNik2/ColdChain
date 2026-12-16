@@ -83,8 +83,8 @@ async def update_logger(logger: UpdateLoggerDTO):
 
 		updated_logger = await d.query_db(
 			tr,
-			'SELECT * FROM update_logger(%s,%s,%s)',
-			tuple(logger.model_dump().values()),
+			'SELECT * FROM update_logger(%s,%s)',
+			(logger.id, logger.calibration_date),
 			Logger
 		)
 

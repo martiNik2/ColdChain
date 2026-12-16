@@ -7,16 +7,20 @@ import type { CreateShipmentDTO } from "../types/dtos";
 import { datetimeLocalToIso, isoToDateLocal } from "../utils/date";
 import { useQuery } from "@tanstack/react-query";
 import { getLoggersRequest } from "../queries/logger-queries";
+import { useCreateShipmentMutation } from "../hooks/mutations";
+import { useNavigate } from "react-router";
 
 export default function CreateShipmentPage(){
 	const auth = useAuth()
-	const { isPending, isFetching, error, data: loggers } = useQuery({
+	const navigate = useNavigate()
+	const createShipment = useCreateShipmentMutation()
+	const { isLoading, error, data: loggers } = useQuery({
 		queryKey: ['loggers'],
 		queryFn: getLoggersRequest,
 		enabled: auth.isAuthenticated
 	})
 
-	if (auth.isLoading || isPending || isFetching){
+	if (auth.isLoading || isLoading){
 		return <LoadingPage/>
 	}
 
@@ -44,17 +48,19 @@ export default function CreateShipmentPage(){
 		const expectedArrival = String(formData.get('expectedArrival')).trim()
 		const isoExpectedArrival = datetimeLocalToIso(expectedArrival)
 
-		const createShipment = {
+		const createShipmentData = {
 			product: String(formData.get('product')).trim(),
 			lots: String(formData.get('lots')).trim(),
 			doses: Number(formData.get('doses')),
 			origin: String(formData.get('origin')).trim(),
 			destination: String(formData.get('destination')).trim(),
-			loggerId: String(formData.get('loggerId')).trim(),
+			logger_id: String(formData.get('loggerId')).trim(),
 			expected_arrival: isoExpectedArrival
 		} as CreateShipmentDTO
 
-		console.log(createShipment)
+		createShipment.mutate(createShipmentData, {
+			onSuccess: () => navigate('/shipments')
+		})
 	}
 
 	return (

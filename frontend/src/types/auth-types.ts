@@ -3,6 +3,13 @@ import type { User } from "./domain-types"
 type Role = keyof typeof ROLES
 type Permission = (typeof ROLES)[Role][number]
 
+export type ProfileInfo = {
+	name: string
+	email: string
+	site: string
+	mainRole: string
+}
+
 const ROLES = {
 	admin: [
 		"view:shipments",

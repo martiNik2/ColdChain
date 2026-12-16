@@ -1,0 +1,67 @@
+import type { Shipment } from "../types/domain-types"
+import type { CreateShipmentDTO, UpdateShipmentDTO } from "../types/dtos"
+import { API_URL } from "../utils/api-url"
+
+export const getShipmentsRequest = async (destination?: string): Promise<Shipment[]> => {
+	const url = new URL(`${API_URL}/shipments`)
+
+	if (destination!== undefined && destination.trim() !== ''){
+		url.searchParams.set('destination',destination)
+	}
+
+	const response = await fetch(url)
+
+	if (!response.ok) {
+		throw new Error('Failed to fetch shipments')
+	}
+
+	return response.json()
+}
+
+
+export const createShipmentsRequest = async (shipment: CreateShipmentDTO) => {
+	const response = await fetch(
+		`${API_URL}/shipments`,
+		{
+			headers: {
+				'Content-Type':'application/json'
+			},
+			method: 'POST',
+			body: JSON.stringify(shipment)
+		}
+	)
+
+	if (response.status==400){
+		throw new Error('The logger selected is active on another shipment. Try again with a valid logger')
+	}
+
+	if (response.status==422){
+		throw new Error('Shipment creation failed. Check the inputs then try again')
+	}
+
+	if (!response.ok){
+		throw new Error('Failed to create shipment')
+	}
+}
+
+export const updateShipmentsRequest = async (shipment: UpdateShipmentDTO) => {
+	const response = await fetch(
+		`${API_URL}/shipments`,
+		{
+			headers: {
+				'Content-Type':'application/json'
+			},
+			method: 'PUT',
+			body: JSON.stringify(shipment)
+		}
+	)
+
+	if (response.status==422){
+		throw new Error('Shipment creation failed. Check the inputs then try again')
+	}
+
+	if (!response.ok){
+		throw new Error('Failed to create shipment')
+	}
+}
+

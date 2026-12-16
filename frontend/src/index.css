@@ -24,34 +24,25 @@
 	--color-excursion: #dc2626;
 }
 
-@keyframes alert-in {
-	from {
+@keyframes alert-toast {
+	0% {
 		opacity: 0;
-		transform: translateY(-0.5rem);
+		transform: translatey(0.5rem);
 	}
-
-	to {
+	5% {
 		opacity: 1;
-		transform: translateY(0);
+		transform: translatey(0);
 	}
-}
-
-.animate-alert-in {
-	animation: alert-in 180ms ease-in;
-}
-
-@keyframes alert-out {
-	from {
+	95% {
 		opacity: 1;
-		transform: translateY(0);
+		transform: translatey(0);
 	}
-
-	to {
+	100% {
 		opacity: 0;
-		transform: translateY(0.5rem);
+		transform: translatey(-0.5rem);
 	}
 }
 
-.animate-alert-out {
-	animation: alert-out 180ms ease-out forwards;
+.animate-alert-toast {
+	animation: alert-toast 4200ms ease-in-out forwards;
 }

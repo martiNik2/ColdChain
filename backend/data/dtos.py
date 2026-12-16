@@ -10,8 +10,7 @@ import utils.logger_utils as l
 
 class UpdateLoggerDTO(BaseModel):
 	id: uuid.UUID
-	calibration_date: Annotated[datetime.date | None, AfterValidator(l.check_calibration_date)] = None
-	active_on_shipment: bool
+	calibration_date: Annotated[datetime.date, AfterValidator(l.check_calibration_date)]
 
 class CreateShipmentDTO(BaseModel):
 	product: str
