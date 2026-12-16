@@ -23,7 +23,8 @@ export type AuditEntry = {
 
 export type Logger = {
 	id: string,
-	calibration_date: CalendarDateString
+	calibration_date: CalendarDateString,
+	active_on_shipment: boolean
 }
 
 export type Reading = {

@@ -1,98 +1,128 @@
 import { useAuth } from "react-oidc-context"
 import ErrorPage from "./Error"
 import LoadingPage from "./Loading"
-import type { Shipment } from "../types/domain-types"
 import ShipmentCard from "../components/ShipmentCard"
 import Button from "../components/Button"
 import { useNavigate } from "react-router"
-
-const test_shipments : Shipment[] = [
-	{
-		id:"j2932-095729n4072n34n097525n27",
-		product:"cocaine",
-		lots:"a lot",
-		doses:300,
-		origin:"madrid",
-		destination:"irbid",
-		expectedArrival:"25th november",
-		loggerId:"435",
-		state:"created",
-		excursion:false
-	},
-	{
-		id:"4",
-		product:"adrenaline",
-		lots:"j52h",
-		doses:100,
-		origin:"ukraine",
-		destination:"washington",
-		expectedArrival:"23rd dec",
-		loggerId:"4360",
-		state:"in-transit",
-		excursion:true
-	},
-	{
-		id:"63",
-		product:"fentanyl",
-		lots:"y202",
-		doses:50,
-		origin:"area51",
-		destination:"riyadh",
-		expectedArrival:"2015 in past",
-		loggerId:"1010",
-		state:"discarded",
-		excursion:true
-	},
-	{
-		id:"235",
-		product:"phizer",
-		lots:"320222dfs",
-		doses:250,
-		origin:"kyoto",
-		destination:"qatar",
-		expectedArrival:"2077 4th",
-		loggerId:"435",
-		state:"delivered",
-		excursion:true
-	},
-]
+import { useQuery } from "@tanstack/react-query"
+import { getShipmentsRequest } from "../queries/shipment-queries"
+import Dialog from "../components/Dialog"
+import { useMemo, useState } from "react"
+import type { UpdateShipmentDTO } from "../types/dtos"
+import { useUpdateShipmentMutation } from "../hooks/mutations"
+import { useProfileInfo } from "../hooks/useProfileInfo"
+import ShipmentFilter from "../components/ShipmentFilter"
+import ShipmentsOverview from "../components/ShipmentsOverview"
 
 export default function ShipmentsPage(){
 	const auth = useAuth()
 	const nav = useNavigate()
+	const { site, mainRole } = useProfileInfo()
+	const shipmentMutation = useUpdateShipmentMutation()
+	const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null)
+	const [dialogOpen, setDialogOpen] = useState(false)
+	const [stateFilter, setStateFilter] = useState<string | undefined>(undefined)
+	const isReceiver = mainRole?.toLowerCase() === 'receiver'
+	const shipmentFilter = useMemo<string | undefined>(()=>{
+		const destination = isReceiver && site ? site : undefined
 
-	if (auth.isLoading){
+		return destination
+	},[isReceiver, site])
+
+	const { isLoading, error, data: shipments} = useQuery({
+		queryKey: ['shipments', shipmentFilter],
+		queryFn: () => getShipmentsRequest(shipmentFilter),
+		enabled: auth.isAuthenticated
+	})
+
+	if (auth.isLoading || isLoading){
 		return <LoadingPage/>
 	}
 
 	if (!auth.isAuthenticated || auth.error){
 		return <ErrorPage status_code={401}
-		error_message="Unauthenticated"
-		error_description="You cannot view this page because you are not signed in."
+			error_message="Unauthenticated"
+			error_description="You cannot view this page because you are not signed in."
 		/>
 	}
 
-	if (test_shipments.length == 0){
-		return <div className="text-center text-2xl text-semibold pt-8">
-			No Shipments found. Create shipments to track
-		</div>
+	if (error || !shipments){
+		return (
+			<ErrorPage
+				status_code={500}
+				error_message={error?.message ?? 'Internal server error'}
+				error_description={
+					error 
+					? String(error.cause ?? 'an unknown error has occurred')
+					: 'An unknown error has occurred'
+				}
+			/>
+		)
 	}
 
+	const dispatchAction = (_formData: FormData) => {
+		if (!selectedShipmentId)
+			return
+
+		shipmentMutation.mutate({
+			id: selectedShipmentId ?? 'null',
+			state: 'in-transit'
+		} as UpdateShipmentDTO,
+		
+	)	
+		setDialogOpen(false)
+		setSelectedShipmentId(null)
+	}
+
+	const handleDispatchShipment = (shipmentId: string) => {
+		setSelectedShipmentId(shipmentId)
+		setDialogOpen(true)
+	}
+
+	let activeShipments = shipments.filter((element)=> {
+		if (stateFilter===undefined || stateFilter==='')
+			return true
+
+		return element.state === stateFilter
+	})
+
 	return (
+		<>
+		<Dialog
+			isDialogOpen={dialogOpen}
+			onClose={() => setDialogOpen(false)}
+			action={dispatchAction}
+		>
+			<div className="flex flex-col p-4 pb-12 text-center text-xl">
+			Are you sure you want to dispatch this shipment?
+			</div>
+		</Dialog>
 		<div className="p-6">
-			<div className="flex flex-row pb-8 justify-between items-center">
-				<h1 className="text-3xl font-bold">
-					Shipments
-				</h1>
-				<Button OnClick={()=> nav('/shipments/create')}>
-					Create
-				</Button>
+			<div className="flex flex-col gap-6 pb-8 items-center">
+				<div className="flex flex-row justify-between items-center w-full">
+					<h1 className="text-3xl font-bold">
+						Shipments
+					</h1>
+					<Button OnClick={()=> nav('/shipments/create')}>
+						Create
+					</Button>
+				</div>
+				<ShipmentFilter stateFilter={stateFilter} setStateFilter={setStateFilter} />
+				<ShipmentsOverview shipments={shipments}/>
 			</div>
 			<div className="space-y-8">
 			{
-				test_shipments.map((shipment)=><ShipmentCard key={shipment.id} shipment={shipment}/>)
+				activeShipments.length > 0
+				? activeShipments.map(
+					(shipment)=>
+					<ShipmentCard key={shipment.id} shipment={shipment} setId={handleDispatchShipment}/>
+				)
+				: <div className="text-center text-xl md:col-span-3">
+					No shipments available.
+				</div>
 			}
 			</div>
 		</div>
+		</>
 	)
 }

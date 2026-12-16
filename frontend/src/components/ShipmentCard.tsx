@@ -1,18 +1,20 @@
 import { useNavigate } from "react-router";
 import type { Shipment } from "../types/domain-types";
 import Button from "./Button";
+import { isoToDatetimeLocal } from "../utils/date";
 
 
 interface ShipmentCardProps {
 	shipment: Shipment
+	setId: (id: string) => void
 }
 
-export default function ShipmentCard({shipment} : ShipmentCardProps){
-
+export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
+	const expectedArrivalTime = isoToDatetimeLocal(shipment.expected_arrival)
 	const nav = useNavigate()
 
-	let arrivalTemperatureText = shipment.arrivalTemperature?.toString() as string | null | undefined
-	let releaseActorIdText = shipment.releaseActorId as string | null | undefined
+	let arrivalTemperatureText = shipment.arrival_temperature?.toString() as string | null | undefined
+	let releaseActorIdText = shipment.release_actor_id as string | null | undefined
 
 	if (arrivalTemperatureText === null || arrivalTemperatureText == undefined){
 		arrivalTemperatureText = "Not measured"	
@@ -80,7 +82,7 @@ export default function ShipmentCard({shipment} : ShipmentCardProps){
 					Expected arrival
 				</dt>
 				<dd className="font-semibold text-sm text-slate-900 text-right">
-					{shipment.expectedArrival}
+					{expectedArrivalTime}
 				</dd>
 			</div>
 			<div className="flex flex-row items-baseline justify-between text-lg gap-4 py-2 first:pt-0 last:pb-0">
@@ -115,10 +117,14 @@ export default function ShipmentCard({shipment} : ShipmentCardProps){
 					{releaseActorIdText}
 				</dd>
 			</div>
-			<div className="flex flex-col items-center md:col-span-2">
+			<div className="flex justify-around items-center md:col-span-2 md:justify-center md:gap-8">
 				<Button OnClick={()=> nav(`/shipments/${shipment.id}`)}>
 					View details
 				</Button>
+				{shipment.state == 'created' && <Button OnClick={()=> setId(shipment.id)}>
+					Dispatch
+				</Button>
+				}
 			</div>
 		</dl>
 	)

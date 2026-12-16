@@ -1,0 +1,154 @@
+{
+  "realm" : "ColdChain",
+  "users" : [ {
+    "id" : "472ea209-c98f-41e9-a5d5-227f0d18c461",
+    "username" : "admin@gmail.com",
+    "email" : "admin@gmail.com",
+    "emailVerified" : false,
+    "attributes" : {
+      "Site" : [ "central-store" ],
+      "Name" : [ "admin" ]
+    },
+    "enabled" : true,
+    "createdTimestamp" : 1797429602980,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "69d0ae75-0745-4f09-a31c-56014aa09f04",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1797429611188,
+      "secretData" : "{\"value\":\"V0wod8CFI+vtCo8bdYEzYz1IbQwGHbAPobFHXMwAqY0=\",\"salt\":\"hJVkM5M4ihCT3ARMyXShvg==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "Admin", "default-roles-coldchain" ],
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "b31f22a9-f02a-40b1-baf0-a15be3c1792a",
+    "username" : "dispatcher@gmail.com",
+    "email" : "dispatcher@gmail.com",
+    "emailVerified" : false,
+    "attributes" : {
+      "Site" : [ "central-store" ],
+      "Name" : [ "dispatcher-person" ]
+    },
+    "enabled" : true,
+    "createdTimestamp" : 1797429308186,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "3191f969-d3bd-41e3-85ed-4118b1b55fbb",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1797429327298,
+      "secretData" : "{\"value\":\"XDG6sZh88W7PwwQ3GkSPMpfQqsRmzrdsl7LzWXgjY1w=\",\"salt\":\"Xu8Cjy/S3ZFfRWKTCAjAOw==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-coldchain", "Dispatcher" ],
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "a11ea433-007b-4dd0-91f3-bad534d37eb4",
+    "username" : "qa1@gmail.com",
+    "email" : "qa1@gmail.com",
+    "emailVerified" : false,
+    "attributes" : {
+      "Site" : [ "pharmacy-1" ],
+      "Name" : [ "qa1-person" ]
+    },
+    "enabled" : true,
+    "createdTimestamp" : 1797429488813,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "045aac8f-38e1-4e11-be4a-5b6befffeb36",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1797429496307,
+      "secretData" : "{\"value\":\"mFImzBpHnZw5PF12X3QeGjMdkcdp+grlVUlmPHf89zU=\",\"salt\":\"u3GWqjwnAMgdXg/EqpGBLQ==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-coldchain", "Quality officer" ],
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "8d18e71a-47ab-4482-90ed-568c6f7004ad",
+    "username" : "qa2@gmail.com",
+    "email" : "qa2@gmail.com",
+    "emailVerified" : false,
+    "attributes" : {
+      "Site" : [ "pharmacy-2" ],
+      "Name" : [ "qa2-person" ]
+    },
+    "enabled" : true,
+    "createdTimestamp" : 1797429544608,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "5b8e08c4-cfbd-46c8-8e57-6bf2b622ad3d",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1797429553195,
+      "secretData" : "{\"value\":\"7u1ZfN404auZz5whW1bLIMRJ6NsuQIZCRTXs1EwxNKc=\",\"salt\":\"WhKD3t0OgqK5l4Bg40Wsdw==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "default-roles-coldchain", "Quality officer" ],
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "7e5fe459-0d9f-42c1-a6df-26a6eb4963db",
+    "username" : "receiver1@gmail.com",
+    "email" : "receiver1@gmail.com",
+    "emailVerified" : false,
+    "attributes" : {
+      "Site" : [ "pharmacy-1" ],
+      "Name" : [ "receiver1-person" ]
+    },
+    "enabled" : true,
+    "createdTimestamp" : 1797429369020,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "b072c393-ef78-46e9-b6d6-53e932f9c97b",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1797429380547,
+      "secretData" : "{\"value\":\"xcmDK5X7QOPvU0dC0QJvUIg3ugRdqDqpRTw7y2idXTc=\",\"salt\":\"Zl04kVihWCXI4X12QJVe9w==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "Receiver", "default-roles-coldchain" ],
+    "notBefore" : 0,
+    "groups" : [ ]
+  }, {
+    "id" : "20320d8d-30db-406b-8cf4-8987570e2ad6",
+    "username" : "receiver2@gmail.com",
+    "email" : "receiver2@gmail.com",
+    "emailVerified" : false,
+    "attributes" : {
+      "Site" : [ "pharmacy-2" ],
+      "Name" : [ "receiver2-person" ]
+    },
+    "enabled" : true,
+    "createdTimestamp" : 1797429429610,
+    "totp" : false,
+    "credentials" : [ {
+      "id" : "74cb06df-3ab7-466e-97d6-c5b17f78d38f",
+      "type" : "password",
+      "userLabel" : "My password",
+      "createdDate" : 1797429442653,
+      "secretData" : "{\"value\":\"g2or68cnWjj3aDksTeXkDLG2JF5GPmMenI54g5sXpsA=\",\"salt\":\"/kf9b+KKyXPcUZc8jFtqMg==\",\"additionalParameters\":{}}",
+      "credentialData" : "{\"hashIterations\":5,\"algorithm\":\"argon2\",\"additionalParameters\":{\"hashLength\":[\"32\"],\"memory\":[\"7168\"],\"type\":[\"id\"],\"version\":[\"1.3\"],\"parallelism\":[\"1\"]}}"
+    } ],
+    "disableableCredentialTypes" : [ ],
+    "requiredActions" : [ ],
+    "realmRoles" : [ "Receiver", "default-roles-coldchain" ],
+    "notBefore" : 0,
+    "groups" : [ ]
+  } ]
+}

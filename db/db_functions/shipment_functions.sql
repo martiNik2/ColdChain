@@ -36,9 +36,9 @@ BEGIN
 	UPDATE shipments
 	SET 
 		state=s_state,
-		excursion=s_excursion,
-		arrival_temperature=s_arrival_temperature,
-		release_actor_id=s_release_actor_id
+		excursion=COALESCE(s_excursion, excursion),
+		arrival_temperature=COALESCE(s_arrival_temperature, arrival_temperature),
+		release_actor_id=COALESCE(s_release_actor_id, release_actor_id)
 	WHERE id=s_id
 	RETURNING *;
 END;

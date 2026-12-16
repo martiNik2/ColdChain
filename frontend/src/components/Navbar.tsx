@@ -3,12 +3,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import Button from './Button'
 import { useAuth, type AuthContextProps } from 'react-oidc-context'
+import { useProfileInfo } from '../hooks/useProfileInfo'
 
-const SYSTEM_ROLES = [
-	"default-roles-coldchain",
-	"offline_access",
-	"uma_authorization"
-]
 
 interface SidebarProps {
 	SidebarLinks?: string[]
@@ -20,12 +16,7 @@ export default function Navbar() {
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 	const navigate = useNavigate()
 	const auth = useAuth()
-
-
-	const roles = (auth.user?.profile?.realm_access as { roles?: string[] } | undefined)?.roles ?? []
-	const name = auth.user?.profile?.name as string
-
-	const mainRole = roles.find((r) => !SYSTEM_ROLES.includes(r)) as string
+	const { name, mainRole } = useProfileInfo()
 	
 	return (
 		<>
@@ -72,11 +63,7 @@ export default function Navbar() {
 
 function Sidebar({ SidebarLinks, SetIsSidebarOpen, Auth }: SidebarProps) {
 	const navigate = useNavigate()
-
-	const roles = (Auth.user?.profile?.realm_access as { roles?: string[] } | undefined)?.roles ?? []
-	const name = Auth.user?.profile?.name as string
-
-	const mainRole = roles.find((r) => !SYSTEM_ROLES.includes(r)) as string
+	const { name, mainRole } = useProfileInfo()
 
 	return (
 		<div onClick={() => SetIsSidebarOpen(false)} className="fixed inset-0 z-50 bg-gray-600/50 md:hidden">

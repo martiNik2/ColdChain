@@ -36,7 +36,7 @@ services:
       KC_HOSTNAME: http://localhost/auth
     expose: ["8080"]
     volumes:
-      - ./realm-export.json:/opt/keycloak/data/import/ColdChain-realm.json:ro	
+      - ./keycloak-export:/opt/keycloak/data/import/:ro	
     depends_on: 
       postgresql: 
         condition: service_healthy
