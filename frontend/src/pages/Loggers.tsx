@@ -7,7 +7,6 @@ import { useState } from "react";
 import Dialog from "../components/Dialog";
 import { useQuery } from "@tanstack/react-query";
 import { getLoggersRequest } from "../queries/logger-queries";
-import Alert, { type AlertProps } from "../components/Alert";
 import type { UpdateLoggerDTO } from "../types/dtos";
 import { useCreateLoggerMutation, useUpdateLoggerMutation } from "../hooks/mutations";
 
@@ -17,7 +16,6 @@ export default function LoggersPage() {
 	const [updateLoggerDialog, setUpdateLoggerDialog] = useState(false)
 	const [createLoggerDialog, setCreateLoggerDialog] = useState(false)
 	const [selectedLoggerId, setSelectedLoggerId] = useState<string | null>(null)
-	const [alert, setAlert] = useState<AlertProps & { id: number} | null>(null)
 	const auth = useAuth()
 	const updateLoggerMutation = useUpdateLoggerMutation()
 	const createLoggerMutation = useCreateLoggerMutation()
@@ -56,45 +54,13 @@ export default function LoggersPage() {
 		)
 	}
 
-	const updateLogger = (logger: UpdateLoggerDTO) => {
-		updateLoggerMutation.mutate(
-			logger,
-			{
-				onSuccess: () => setAlert({
-					id: Date.now(),
-					variant: 'success',
-					title: 'Success!',
-					message: 'Logger updated successfully'
-				}),
-				onError: (error) => setAlert({
-					id: Date.now(),
-					variant: 'error',
-					title: 'Failed to update logger',
-					message: error?.message
-				})
-			}
-		)
-	}
+	const updateLogger = (logger: UpdateLoggerDTO) =>
+		updateLoggerMutation.mutate(logger)
+	
 
 	const createLogger = (formData: FormData) => {
 		const date = String(formData.get('calibrationDate') ?? "") 
-		createLoggerMutation.mutate(
-			{calibration_date: date},
-			{
-				onSuccess: () => setAlert({
-					id: Date.now(),
-					variant: 'success',
-					title: 'Success!',
-					message: 'Logger created successfully'
-				}),
-				onError: (error) => setAlert({
-					id: Date.now(),
-					variant: 'error',
-					title: 'Failed to create logger',
-					message: error?.message
-				})
-			}
-		)
+		createLoggerMutation.mutate({calibration_date: date})
 		setCreateLoggerDialog(false)
 	}
 
@@ -134,13 +100,6 @@ export default function LoggersPage() {
 				<h1 className="text-3xl font-bold">
 					Loggers
 				</h1>
-				{ alert && 
-				<Alert
-				key={alert.id}
-				message={alert.message}
-				title={alert.title}
-				variant={alert.variant}
-				/>}
 				<Dialog
 					isDialogOpen={createLoggerDialog}
 					onClose={() => setCreateLoggerDialog(false)}

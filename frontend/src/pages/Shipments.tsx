@@ -9,7 +9,6 @@ import { getShipmentsRequest } from "../queries/shipment-queries"
 import Dialog from "../components/Dialog"
 import { useState } from "react"
 import type { UpdateShipmentDTO } from "../types/dtos"
-import Alert, { type AlertProps } from "../components/Alert"
 import { useUpdateShipmentMutation } from "../hooks/mutations"
 
 export default function ShipmentsPage(){
@@ -17,7 +16,6 @@ export default function ShipmentsPage(){
 	const nav = useNavigate()
 	const shipmentMutation = useUpdateShipmentMutation()
 	const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null)
-	const [alert, setAlert] = useState<AlertProps & { id: number} | null>(null)
 	const [dialogOpen, setDialogOpen] = useState(false)
 	const { isLoading, error, data: shipments} = useQuery({
 		queryKey: ['shipments'],
@@ -58,20 +56,7 @@ export default function ShipmentsPage(){
 			id: selectedShipmentId ?? 'null',
 			state: 'in-transit'
 		} as UpdateShipmentDTO,
-		{
-			onSuccess: () => setAlert({
-				id: Date.now(),
-				title: 'Success!',
-				message: 'Shipment dispatched successfully',
-				variant: 'success'
-			}),
-			onError: () => setAlert({
-				id: Date.now(),
-				title: 'Failure',
-				message: 'Shipment could not be dispatched',
-				variant: 'error'
-			})
-		}
+		
 	)	
 		setDialogOpen(false)
 		setSelectedShipmentId(null)
@@ -84,13 +69,6 @@ export default function ShipmentsPage(){
 
 	return (
 		<>
-		{alert && <Alert 
-			key={alert.id}
-			message={alert.message}
-			title={alert.title}
-			variant={alert.variant}
-		/>}
-
 		<Dialog
 			isDialogOpen={dialogOpen}
 			onClose={() => setDialogOpen(false)}

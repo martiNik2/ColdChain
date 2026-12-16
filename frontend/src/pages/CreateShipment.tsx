@@ -7,15 +7,12 @@ import type { CreateShipmentDTO } from "../types/dtos";
 import { datetimeLocalToIso, isoToDateLocal } from "../utils/date";
 import { useQuery } from "@tanstack/react-query";
 import { getLoggersRequest } from "../queries/logger-queries";
-import { useCreateShipmentMutation } from "../queries/shipment-queries";
-import { useState } from "react";
-import Alert, { ALERT_DURATION, type AlertProps } from "../components/Alert";
+import { useCreateShipmentMutation } from "../hooks/mutations";
 import { useNavigate } from "react-router";
 
 export default function CreateShipmentPage(){
 	const auth = useAuth()
 	const navigate = useNavigate()
-	const [alert, setAlert] = useState<AlertProps | null>(null)
 	const createShipment = useCreateShipmentMutation()
 	const { isLoading, error, data: loggers } = useQuery({
 		queryKey: ['loggers'],
@@ -61,38 +58,12 @@ export default function CreateShipmentPage(){
 			expected_arrival: isoExpectedArrival
 		} as CreateShipmentDTO
 
-		createShipment.mutate(createShipmentData,{
-			onSuccess: () => {
-				setAlert({
-					title: 'Success!',
-					message: 'Shipment created successfully',
-					variant:'success'
-				})
-				const timeout = window.setTimeout(()=>{
-					navigate('/shipments')
-					window.clearTimeout(timeout)
-				}, ALERT_DURATION)
-			},
-			onError: (error) => setAlert({
-				message: error.message,
-				title: 'Error',
-				variant: 'error'
-			})
+		createShipment.mutate(createShipmentData, {
+			onSuccess: () => navigate('/shipments')
 		})
-
-		console.log(createShipment)
 	}
 
 	return (
-		<>
-		{ alert &&
-		<Alert
-		key={`${alert.variant}-${alert.title ?? ""}-${alert.message}`}
-		message={alert.message}	
-		title={alert.title}	
-		variant={alert.variant}	
-		/>
-		}
 		<form action={handleSubmit} className="p-4 bg-linear-to-t from-primary-tint to-primary/20 space-y-8 md:max-w-3xl md:mx-auto md:m-12 md:border md:border-active/30 md:rounded-xl md:shadow-sm">
 			<h1 className="text-3xl font-semibold">
 				Create shipment
@@ -201,6 +172,5 @@ export default function CreateShipmentPage(){
 				</Button>
 			</div>
 		</form>
-		</>
 	)
 }
