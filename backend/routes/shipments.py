@@ -1,8 +1,5 @@
 from fastapi import APIRouter
 from data.models import Logger, Shipment
-import datetime
-from typing import Annotated
-from pydantic import AfterValidator
 from fastapi import APIRouter, HTTPException, status, Body
 import data.data_access as d
 import data.dtos as dto
@@ -14,12 +11,12 @@ shipments_router = APIRouter(tags=['Shipments'])
 
 
 @shipments_router.get('/shipments', response_model=list[Shipment])
-async def get_shipments():
+async def get_shipments(destination: str | None = None):
 	async with d.get_transaction() as tr:
 		shipments = await d.query_db(
 			tr,
-			'SELECT * FROM shipments',
-			(),
+			'SELECT * FROM shipments WHERE (%s::text IS NULL OR destination = %s)',
+			(destination, destination),
 			Shipment
 		)
 

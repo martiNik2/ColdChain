@@ -2,21 +2,24 @@ import type { Shipment } from "../types/domain-types"
 import type { CreateShipmentDTO, UpdateShipmentDTO } from "../types/dtos"
 import { API_URL } from "../utils/api-url"
 
+export const getShipmentsRequest = async (destination?: string): Promise<Shipment[]> => {
+	const url = new URL(`${API_URL}/shipments`)
 
+	if (destination!== undefined && destination.trim() !== ''){
+		url.searchParams.set('destination',destination)
+	}
 
+	const response = await fetch(url)
 
-export const getShipmentsRequest = async () : Promise<Shipment[]> => {
-	const response = await fetch(`${API_URL}/shipments`)
-
-	if (!response.ok){
+	if (!response.ok) {
 		throw new Error('Failed to fetch shipments')
 	}
 
 	return response.json()
 }
 
+
 export const createShipmentsRequest = async (shipment: CreateShipmentDTO) => {
-	console.log(JSON.stringify(shipment))
 	const response = await fetch(
 		`${API_URL}/shipments`,
 		{
@@ -42,7 +45,6 @@ export const createShipmentsRequest = async (shipment: CreateShipmentDTO) => {
 }
 
 export const updateShipmentsRequest = async (shipment: UpdateShipmentDTO) => {
-	console.log(JSON.stringify(shipment))
 	const response = await fetch(
 		`${API_URL}/shipments`,
 		{
