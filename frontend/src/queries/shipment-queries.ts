@@ -1,4 +1,3 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { Shipment } from "../types/domain-types"
 import type { CreateShipmentDTO, UpdateShipmentDTO } from "../types/dtos"
 import { API_URL } from "../utils/api-url"
@@ -16,7 +15,7 @@ export const getShipmentsRequest = async () : Promise<Shipment[]> => {
 	return response.json()
 }
 
-const createShipmentsRequest = async (shipment: CreateShipmentDTO) => {
+export const createShipmentsRequest = async (shipment: CreateShipmentDTO) => {
 	console.log(JSON.stringify(shipment))
 	const response = await fetch(
 		`${API_URL}/shipments`,
@@ -42,7 +41,7 @@ const createShipmentsRequest = async (shipment: CreateShipmentDTO) => {
 	}
 }
 
-const updateShipmentsRequest = async (shipment: UpdateShipmentDTO) => {
+export const updateShipmentsRequest = async (shipment: UpdateShipmentDTO) => {
 	console.log(JSON.stringify(shipment))
 	const response = await fetch(
 		`${API_URL}/shipments`,
@@ -64,20 +63,3 @@ const updateShipmentsRequest = async (shipment: UpdateShipmentDTO) => {
 	}
 }
 
-export const useCreateShipmentMutation = () => {
-	const queryClient = useQueryClient()
-
-	return useMutation({
-		mutationFn: (shipment: CreateShipmentDTO) => createShipmentsRequest(shipment),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey:['shipments'] })
-	})
-}
-
-export const useUpdateShipmentMutation = () => {
-	const queryClient = useQueryClient()
-
-	return useMutation({
-		mutationFn: (shipment: UpdateShipmentDTO) => updateShipmentsRequest(shipment),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey:['shipments'] })
-	})
-}

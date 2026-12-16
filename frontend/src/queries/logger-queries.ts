@@ -1,4 +1,3 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CalendarDateString } from "../types/date-types"
 import type { Logger } from "../types/domain-types"
 import { API_URL } from "../utils/api-url"
@@ -16,7 +15,7 @@ export const getLoggersRequest = async () : Promise<Logger[]> => {
 	return response.json()
 }
 
-const updateLoggerRequest = async (logger: UpdateLoggerDTO) : Promise<void> => {
+export const updateLoggerRequest = async (logger: UpdateLoggerDTO) : Promise<void> => {
 	const response = await fetch(
 		`${API_URL}/loggers`,
 		{
@@ -40,7 +39,7 @@ const updateLoggerRequest = async (logger: UpdateLoggerDTO) : Promise<void> => {
 	}
 }
 
-const createLoggerRequest = async (calibration_date: CalendarDateString) => {
+export const createLoggerRequest = async (calibration_date: CalendarDateString) => {
 	const response = await fetch(
 		`${API_URL}/loggers`,
 		{
@@ -61,23 +60,3 @@ const createLoggerRequest = async (calibration_date: CalendarDateString) => {
 	}
 }
 
-export const useUpdateLoggerMutation = () => {
-	const queryClient = useQueryClient()
-
-	return useMutation({
-		mutationFn: (logger: UpdateLoggerDTO) =>
-			updateLoggerRequest(logger),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ['loggers'] })
-	})
-}
-
-export const useCreateLoggerMutation = () => {
-	const queryClient = useQueryClient()
-
-	return useMutation({
-		mutationFn: ({ calibration_date } : { calibration_date: string }) => 
-			createLoggerRequest(calibration_date),
-		onSuccess: () => 
-			queryClient.invalidateQueries({ queryKey: ['loggers'] })
-	})
-}

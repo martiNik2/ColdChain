@@ -5,11 +5,12 @@ import ShipmentCard from "../components/ShipmentCard"
 import Button from "../components/Button"
 import { useNavigate } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { getShipmentsRequest, useUpdateShipmentMutation } from "../queries/shipment-queries"
+import { getShipmentsRequest } from "../queries/shipment-queries"
 import Dialog from "../components/Dialog"
 import { useState } from "react"
 import type { UpdateShipmentDTO } from "../types/dtos"
 import Alert, { type AlertProps } from "../components/Alert"
+import { useUpdateShipmentMutation } from "../hooks/mutations"
 
 export default function ShipmentsPage(){
 	const auth = useAuth()

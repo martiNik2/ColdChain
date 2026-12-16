@@ -6,13 +6,10 @@ import Button from "../components/Button";
 import { useState } from "react";
 import Dialog from "../components/Dialog";
 import { useQuery } from "@tanstack/react-query";
-import {
-	getLoggersRequest,
-	useCreateLoggerMutation,
-	useUpdateLoggerMutation
-} from "../queries/logger-queries";
+import { getLoggersRequest } from "../queries/logger-queries";
 import Alert, { type AlertProps } from "../components/Alert";
 import type { UpdateLoggerDTO } from "../types/dtos";
+import { useCreateLoggerMutation, useUpdateLoggerMutation } from "../hooks/mutations";
 
 
 
