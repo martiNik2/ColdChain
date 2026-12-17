@@ -30,6 +30,7 @@ export default function ShipmentsPage(){
 		return destination
 	},[isReceiver, site])
 	const canView = hasPermission({role: mainRole}, "view:shipments")
+	const canCreate = hasPermission({role: mainRole}, "create:shipments")
 
 	const { isLoading, error, data: shipments} = useQuery({
 		queryKey: ['shipments', shipmentFilter],
@@ -44,7 +45,7 @@ export default function ShipmentsPage(){
 	if (!auth.isAuthenticated || auth.error){
 		return <ErrorPage status_code={401}
 			error_message="Unauthenticated"
-			error_description="You cannot view this page because you are not signed in."
+			error_description="You have to be signed in to access this page"
 		/>
 	}
 
@@ -113,9 +114,10 @@ export default function ShipmentsPage(){
 					<h1 className="text-3xl font-bold">
 						Shipments
 					</h1>
+					{canCreate && 
 					<Button OnClick={()=> nav('/shipments/create')}>
 						Create
-					</Button>
+					</Button>}
 				</div>
 				<ShipmentFilter stateFilter={stateFilter} setStateFilter={setStateFilter} />
 				<ShipmentsOverview shipments={shipments}/>
