@@ -34,7 +34,7 @@ export default function Navbar() {
 						<>
 							<div className="flex flex-col items-center">
 								<div className="capitalize">{name}</div>
-								<div className="capitalize">{mainRole}</div>
+								<div className="capitalize">{mainRole.replace('_',' ')}</div>
 							</div>
 							<Button OnClick={() => auth.signoutRedirect()}>
 								Sign out
@@ -90,7 +90,7 @@ function Sidebar({ SetIsSidebarOpen, Auth }: SidebarProps) {
 				</div>
 				<div className="flex flex-col p-2 gap-1 text-lg">
 					<span className="capitalize">{Auth.isAuthenticated && name}</span>
-					<span className="capitalize">{Auth.isAuthenticated && mainRole}</span>
+					<span className="capitalize">{Auth.isAuthenticated && mainRole.replace('_',' ')}</span>
 				</div>
 				<ul className="pt-4">
 					{links?.map((page) => (

@@ -26,7 +26,8 @@ export const useProfileInfo = () => {
 	const auth = useAuth()
 
 	const roles = (auth.user?.profile?.realm_access as { roles?: string[] } | undefined)?.roles ?? []
-	const mainRole = roles.find((r) => !SYSTEM_ROLES.includes(r))?.toLowerCase() as Role
+	const rawMainRole = roles.find((r) => !SYSTEM_ROLES.includes(r))?.toLowerCase()
+	const mainRole = rawMainRole?.replace(' ','_').toLowerCase() as Role
 
 	const name = auth.user?.profile?.name as string
 	const email = auth.user?.profile?.email as string
