@@ -1,8 +1,9 @@
-import { addMonths, isAfter, parseISO, startOfDay } from "date-fns";
+import type { CalendarDateString } from "@/types/date-types";
+import { differenceInCalendarDays, parseISO, startOfDay } from "date-fns";
 
 
-export function isCalibrationExpired(date: string){
+export function isCalibrationExpired(date: CalendarDateString){
 	const calibrationDate = startOfDay(parseISO(date))
 	const now = startOfDay(new Date())
-	return isAfter(now, addMonths(calibrationDate,12))
+	return differenceInCalendarDays(now, calibrationDate) >= 365
 }
