@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
 import type { Shipment } from "../types/domain-types";
 import Button from "./Button";
-import { isoToDatetimeLocal } from "../utils/date";
+import { isoToDisplayDatetimeLocal } from "../utils/date";
 
 
 interface ShipmentCardProps {
@@ -10,7 +10,7 @@ interface ShipmentCardProps {
 }
 
 export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
-	const expectedArrivalTime = isoToDatetimeLocal(shipment.expected_arrival)
+	const expectedArrivalTime = isoToDisplayDatetimeLocal(shipment.expected_arrival)
 	const nav = useNavigate()
 
 	let arrivalTemperatureText = shipment.arrival_temperature?.toString() as string | null | undefined
