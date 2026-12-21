@@ -5,12 +5,14 @@ interface ShipmentsOverviewProps {
 }
 
 export default function ShipmentsOverview({ shipments }: ShipmentsOverviewProps){
-	
 	if (shipments===undefined || shipments.length===0){
 		return <div className="text-center p-4 border border-active/40 rounded-lg w-full md:max-w-2xl">
 			No data was found
 		</div>
 	}
+
+	const excursionShipments = shipments.filter((s) => s.excursion === true)
+	const percentageOfExcursion = Math.round((excursionShipments.length / shipments.length) * 100)
 	
 	return (
 		<div className="w-full md:max-w-2xl p-4 border border-active/40 rounded-xl space-y-4 flex flex-col">
@@ -21,11 +23,11 @@ export default function ShipmentsOverview({ shipments }: ShipmentsOverviewProps)
 			</div>	
 			<div className="flex justify-between">
 				<div>Total excursions:</div>
-				<div>{shipments.filter((s)=> s.excursion===true).length}</div>
+				<div>{excursionShipments.length}</div>
 			</div>	
 			<div className="flex justify-between">
 				<div>Percentage of excursion:</div>
-				<div>{(shipments.filter((s)=> s.excursion===true).length/shipments.length)*100}%</div>
+				<div>{percentageOfExcursion}%</div>
 			</div>	
 		</div>
 	)

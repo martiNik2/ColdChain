@@ -1,6 +1,8 @@
 import type { Logger } from "../types/domain-types";
 import Button from "./Button";
 import { isCalibrationExpired } from "../utils/calibration-date";
+import { useProfileInfo } from "../hooks/useProfileInfo";
+import { hasPermission } from "../types/auth-types";
 
 interface LoggerCardProps {
 	logger: Logger
@@ -9,6 +11,9 @@ interface LoggerCardProps {
 }
 
 export default function LoggerCard({ logger, openDialog, setId }: LoggerCardProps) {
+	const {mainRole} = useProfileInfo()
+	const canRecalibrate = hasPermission( { role:mainRole }, "update:loggers")
+
 	return (
 		<dl className="border-2 border-primary/40 rounded-2xl p-4 bg-primary-tint space-y-2 divide-y divide-slate-200/70 md:w-full md:grid md:grid-cols-2 md:gap-x-8 md:gap-y-3 md:space-y-0 md:divide-y-0">
 			<div className="flex flex-row items-baseline justify-between text-lg gap-4 py-2 first:pt-0 last:pb-0 md:col-span-2">
@@ -44,12 +49,12 @@ export default function LoggerCard({ logger, openDialog, setId }: LoggerCardProp
 				</dd>
 			</div>
 			<div className="flex flex-row justify-center md:col-span-2">
-				<Button key={logger.id} OnClick={() => {
+				{canRecalibrate && <Button key={logger.id} OnClick={() => {
 					setId(logger.id)
 					openDialog(true)
 				}}>
 					Recalibrate
-				</Button>
+				</Button>}
 			</div>
 		</dl>
 	)

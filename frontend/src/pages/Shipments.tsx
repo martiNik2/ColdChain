@@ -13,11 +13,13 @@ import { useUpdateShipmentMutation } from "../hooks/mutations"
 import { useProfileInfo } from "../hooks/useProfileInfo"
 import ShipmentFilter from "../components/ShipmentFilter"
 import ShipmentsOverview from "../components/ShipmentsOverview"
+import { hasPermission } from "../types/auth-types"
 
 export default function ShipmentsPage(){
 	const auth = useAuth()
 	const nav = useNavigate()
 	const { site, mainRole } = useProfileInfo()
+	const canView = hasPermission({role: mainRole}, "view:shipments")
 	const shipmentMutation = useUpdateShipmentMutation()
 	const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null)
 	const [dialogOpen, setDialogOpen] = useState(false)
@@ -28,11 +30,12 @@ export default function ShipmentsPage(){
 
 		return destination
 	},[isReceiver, site])
+	const canCreate = hasPermission({role: mainRole}, "create:shipments")
 
 	const { isLoading, error, data: shipments} = useQuery({
 		queryKey: ['shipments', shipmentFilter],
 		queryFn: () => getShipmentsRequest(shipmentFilter),
-		enabled: auth.isAuthenticated
+		enabled: auth.isAuthenticated && canView
 	})
 
 	if (auth.isLoading || isLoading){
@@ -42,7 +45,15 @@ export default function ShipmentsPage(){
 	if (!auth.isAuthenticated || auth.error){
 		return <ErrorPage status_code={401}
 			error_message="Unauthenticated"
-			error_description="You cannot view this page because you are not signed in."
+			error_description="You have to be signed in to access this page"
+		/>
+	}
+
+	if (!canView) {
+		return <ErrorPage
+			status_code={403}
+			error_message="Unauthorized"
+			error_description="You do not have the permissions required for this page"
 		/>
 	}
 
@@ -65,7 +76,7 @@ export default function ShipmentsPage(){
 			return
 
 		shipmentMutation.mutate({
-			id: selectedShipmentId ?? 'null',
+			id: selectedShipmentId,
 			state: 'in-transit'
 		} as UpdateShipmentDTO,
 		
@@ -103,9 +114,10 @@ export default function ShipmentsPage(){
 					<h1 className="text-3xl font-bold">
 						Shipments
 					</h1>
+					{canCreate && 
 					<Button OnClick={()=> nav('/shipments/create')}>
 						Create
-					</Button>
+					</Button>}
 				</div>
 				<ShipmentFilter stateFilter={stateFilter} setStateFilter={setStateFilter} />
 				<ShipmentsOverview shipments={shipments}/>

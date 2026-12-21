@@ -1,5 +1,5 @@
 import { useAuth } from "react-oidc-context"
-import type { ProfileInfo } from "../types/auth-types"
+import type { Role } from "../types/domain-types"
 
 const SYSTEM_ROLES = [
 	"default-roles-coldchain",
@@ -7,15 +7,33 @@ const SYSTEM_ROLES = [
 	"uma_authorization"
 ]
 
+const ROLE_PAGES = {
+	"dispatcher" : ['loggers', 'shipments'],
+	"receiver": ['shipments'],
+	"quality_officer": ['shipments'],
+	"admin": ['loggers', 'shipments', 'dashboard']
+} as Record<Role, string[]>
+
+export type ProfileInfo = {
+	name: string
+	email: string
+	site: string
+	mainRole: Role
+	accessablePages: string[]
+}
+
 export const useProfileInfo = () => {
 	const auth = useAuth()
 
 	const roles = (auth.user?.profile?.realm_access as { roles?: string[] } | undefined)?.roles ?? []
-	const mainRole = roles.find((r) => !SYSTEM_ROLES.includes(r)) as string
+	const rawMainRole = roles.find((r) => !SYSTEM_ROLES.includes(r))?.toLowerCase()
+	const mainRole = rawMainRole?.replace(' ','_').toLowerCase() as Role
 
 	const name = auth.user?.profile?.name as string
 	const email = auth.user?.profile?.email as string
 	const site = auth.user?.profile?.site as string
 
-	return { name, email, site, mainRole } as ProfileInfo
+	const accessablePages = ROLE_PAGES[mainRole]
+
+	return { name, email, site, mainRole, accessablePages } as ProfileInfo
 }

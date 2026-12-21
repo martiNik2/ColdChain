@@ -9,11 +9,15 @@ import { useQuery } from "@tanstack/react-query";
 import { getLoggersRequest } from "../queries/logger-queries";
 import { useCreateShipmentMutation } from "../hooks/mutations";
 import { useNavigate } from "react-router";
+import { useProfileInfo } from "../hooks/useProfileInfo";
+import { hasPermission } from "../types/auth-types";
 
 export default function CreateShipmentPage(){
 	const auth = useAuth()
 	const navigate = useNavigate()
 	const createShipment = useCreateShipmentMutation()
+	const { mainRole } = useProfileInfo()
+	const canCreate = hasPermission({role: mainRole}, "create:shipments")
 	const { isLoading, error, data: loggers } = useQuery({
 		queryKey: ['loggers'],
 		queryFn: getLoggersRequest,
@@ -32,6 +36,14 @@ export default function CreateShipmentPage(){
 		/>
 	}
 
+	if (!canCreate) {
+		return <ErrorPage
+			status_code={403}
+			error_message="Unauthorized"
+			error_description="You do not have the permissions required for this page"
+		/>
+	}
+
 	if (error){
 		return <ErrorPage
 		status_code={500}
@@ -41,7 +53,7 @@ export default function CreateShipmentPage(){
 	}
 
 	const availableLoggers = loggers?.filter((logger)=>
-		isCalibrationExpired(logger.calibration_date)===false
+		!isCalibrationExpired(logger.calibration_date)
 	)
 
 	const handleSubmit = async (formData: FormData)=>{
@@ -167,8 +179,8 @@ export default function CreateShipmentPage(){
 				/>
 			</div>
 			<div className="flex justify-center">
-				<Button type="submit">
-					Create
+				<Button type="submit" disabled={createShipment.isPending}>
+					{createShipment.isPending ? 'Creating...' : 'Create'}
 				</Button>
 			</div>
 		</form>

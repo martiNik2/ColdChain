@@ -3,12 +3,6 @@ import type { User } from "./domain-types"
 type Role = keyof typeof ROLES
 type Permission = (typeof ROLES)[Role][number]
 
-export type ProfileInfo = {
-	name: string
-	email: string
-	site: string
-	mainRole: string
-}
 
 const ROLES = {
 	admin: [
@@ -44,10 +38,11 @@ export function hasPermission(
 	user: Pick<User,"role"> | null | undefined, 
 	permission: Permission
 	): boolean {
-	if (!user){
+	if (!user?.role){
 		return false
 	}
 
-	return (ROLES[user.role] as readonly Permission[]).includes(permission)	
+	const permissions = ROLES[user.role] as readonly Permission[] | undefined
+	return permissions?.includes(permission) ?? false
 }
 
