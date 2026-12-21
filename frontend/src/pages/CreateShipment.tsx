@@ -181,8 +181,8 @@ export default function CreateShipmentPage(){
 				/>
 			</div>
 			<div className="flex justify-center">
-				<Button type="submit">
-					Create
+				<Button type="submit" disabled={createShipment.isPending}>
+					{createShipment.isPending ? 'Creating...' : 'Create'}
 				</Button>
 			</div>
 		</form>
