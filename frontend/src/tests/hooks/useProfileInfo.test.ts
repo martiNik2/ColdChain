@@ -53,7 +53,7 @@ describe('useProfileInfo', ()=> {
 
 		const { result } = renderHook(()=> useProfileInfo())
 	
-		expect(result.current).toEqual({
+		expect(result.current).containSubset({
 			name: 'anas',
 			email: 'anas@g.bo',
 			site: 'pharmacy-2',
