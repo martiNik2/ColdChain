@@ -10,7 +10,7 @@ import { getLoggersRequest } from "../queries/logger-queries";
 import type { UpdateLoggerDTO } from "../types/dtos";
 import { useCreateLoggerMutation, useUpdateLoggerMutation } from "../hooks/mutations";
 import { useProfileInfo } from "../hooks/useProfileInfo";
-import { hasPermission } from "../types/auth-types";
+import { hasPermission } from "@/utils/auth-utils";
 
 
 

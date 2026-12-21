@@ -10,7 +10,7 @@ import { getLoggersRequest } from "../queries/logger-queries";
 import { useCreateShipmentMutation } from "../hooks/mutations";
 import { useNavigate } from "react-router";
 import { useProfileInfo } from "../hooks/useProfileInfo";
-import { hasPermission } from "../types/auth-types";
+import { hasPermission } from "@/utils/auth-utils";
 
 export default function CreateShipmentPage(){
 	const auth = useAuth()

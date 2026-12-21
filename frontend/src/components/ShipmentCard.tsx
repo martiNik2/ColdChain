@@ -2,7 +2,7 @@ import { useNavigate } from "react-router";
 import type { Shipment } from "../types/domain-types";
 import Button from "./Button";
 import { useProfileInfo } from "../hooks/useProfileInfo";
-import { hasPermission } from "../types/auth-types";
+import { hasPermission } from "@/utils/auth-utils";
 import { isoToDisplayDatetimeLocal } from "../utils/date";
 
 
