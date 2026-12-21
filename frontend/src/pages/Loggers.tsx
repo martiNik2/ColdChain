@@ -19,16 +19,16 @@ export default function LoggersPage() {
 	const [createLoggerDialog, setCreateLoggerDialog] = useState(false)
 	const [selectedLoggerId, setSelectedLoggerId] = useState<string | null>(null)
 	const auth = useAuth()
+	const {mainRole} = useProfileInfo()
+	const canView = hasPermission({ role:mainRole }, "view:loggers")
 	const updateLoggerMutation = useUpdateLoggerMutation()
 	const createLoggerMutation = useCreateLoggerMutation()
-	const {mainRole} = useProfileInfo()
 	const canCreate = hasPermission({ role:mainRole }, "create:loggers")
-	const canView = hasPermission({ role:mainRole }, "view:loggers")
 
 	const {isLoading, data: loggers, error} = useQuery({
 		queryKey:['loggers'],
 		queryFn: getLoggersRequest,
-		enabled: auth.isAuthenticated
+		enabled: auth.isAuthenticated && canView
 	})
 
 	if (!auth.isAuthenticated || auth.error) {
@@ -45,6 +45,14 @@ export default function LoggersPage() {
 		return <LoadingPage />
 	}	
 
+	if (!canView) {
+		return <ErrorPage
+			status_code={403}
+			error_message="Unauthorized"
+			error_description="You do not have the permissions required for this page"
+		/>
+	}
+
 	if (error || !loggers){
 		return (
 			<ErrorPage
@@ -57,14 +65,6 @@ export default function LoggersPage() {
 				}
 			/>
 		)
-	}
-
-	if (!canView) {
-		return <ErrorPage
-			status_code={403}
-			error_message="Unauthorized"
-			error_description="You do not have the permissions required for this page"
-		/>
 	}
 
 	const updateLogger = (logger: UpdateLoggerDTO) =>

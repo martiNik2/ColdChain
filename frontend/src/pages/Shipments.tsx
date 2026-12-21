@@ -19,6 +19,7 @@ export default function ShipmentsPage(){
 	const auth = useAuth()
 	const nav = useNavigate()
 	const { site, mainRole } = useProfileInfo()
+	const canView = hasPermission({role: mainRole}, "view:shipments")
 	const shipmentMutation = useUpdateShipmentMutation()
 	const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null)
 	const [dialogOpen, setDialogOpen] = useState(false)
@@ -29,13 +30,12 @@ export default function ShipmentsPage(){
 
 		return destination
 	},[isReceiver, site])
-	const canView = hasPermission({role: mainRole}, "view:shipments")
 	const canCreate = hasPermission({role: mainRole}, "create:shipments")
 
 	const { isLoading, error, data: shipments} = useQuery({
 		queryKey: ['shipments', shipmentFilter],
 		queryFn: () => getShipmentsRequest(shipmentFilter),
-		enabled: auth.isAuthenticated
+		enabled: auth.isAuthenticated && canView
 	})
 
 	if (auth.isLoading || isLoading){
@@ -46,6 +46,14 @@ export default function ShipmentsPage(){
 		return <ErrorPage status_code={401}
 			error_message="Unauthenticated"
 			error_description="You have to be signed in to access this page"
+		/>
+	}
+
+	if (!canView) {
+		return <ErrorPage
+			status_code={403}
+			error_message="Unauthorized"
+			error_description="You do not have the permissions required for this page"
 		/>
 	}
 
@@ -63,20 +71,12 @@ export default function ShipmentsPage(){
 		)
 	}
 
-	if (!canView) {
-		return <ErrorPage
-			status_code={403}
-			error_message="Unauthorized"
-			error_description="You do not have the permissions required for this page"
-		/>
-	}
-
 	const dispatchAction = (_formData: FormData) => {
 		if (!selectedShipmentId)
 			return
 
 		shipmentMutation.mutate({
-			id: selectedShipmentId ?? 'null',
+			id: selectedShipmentId,
 			state: 'in-transit'
 		} as UpdateShipmentDTO,
 		

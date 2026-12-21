@@ -16,15 +16,13 @@ export default function CreateShipmentPage(){
 	const auth = useAuth()
 	const navigate = useNavigate()
 	const createShipment = useCreateShipmentMutation()
+	const { mainRole } = useProfileInfo()
+	const canCreate = hasPermission({role: mainRole}, "create:shipments")
 	const { isLoading, error, data: loggers } = useQuery({
 		queryKey: ['loggers'],
 		queryFn: getLoggersRequest,
 		enabled: auth.isAuthenticated
 	})
-	const { mainRole } = useProfileInfo()
-	const canCreate = hasPermission({role: mainRole}, "create:shipments")
-
-
 
 	if (auth.isLoading || isLoading){
 		return <LoadingPage/>
@@ -55,7 +53,7 @@ export default function CreateShipmentPage(){
 	}
 
 	const availableLoggers = loggers?.filter((logger)=>
-		isCalibrationExpired(logger.calibration_date)===false
+		!isCalibrationExpired(logger.calibration_date)
 	)
 
 	const handleSubmit = async (formData: FormData)=>{
