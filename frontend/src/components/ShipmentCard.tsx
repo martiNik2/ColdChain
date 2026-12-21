@@ -2,6 +2,8 @@ import { useNavigate } from "react-router";
 import type { Shipment } from "../types/domain-types";
 import Button from "./Button";
 import { isoToDatetimeLocal } from "../utils/date";
+import { useProfileInfo } from "../hooks/useProfileInfo";
+import { hasPermission } from "../types/auth-types";
 
 
 interface ShipmentCardProps {
@@ -12,6 +14,8 @@ interface ShipmentCardProps {
 export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
 	const expectedArrivalTime = isoToDatetimeLocal(shipment.expected_arrival)
 	const nav = useNavigate()
+	const { mainRole } = useProfileInfo()
+	const canUpdate = hasPermission({ role: mainRole}, "update:shipments")
 
 	let arrivalTemperatureText = shipment.arrival_temperature?.toString() as string | null | undefined
 	let releaseActorIdText = shipment.release_actor_id as string | null | undefined
@@ -121,10 +125,11 @@ export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
 				<Button OnClick={()=> nav(`/shipments/${shipment.id}`)}>
 					View details
 				</Button>
-				{shipment.state == 'created' && <Button OnClick={()=> setId(shipment.id)}>
+				{shipment.state == 'created'
+				&& (canUpdate && mainRole !== 'receiver')
+				&& <Button OnClick={()=> setId(shipment.id)}>
 					Dispatch
-				</Button>
-				}
+				</Button>}
 			</div>
 		</dl>
 	)

@@ -56,7 +56,7 @@
     "email" : "qa1@gmail.com",
     "emailVerified" : false,
     "attributes" : {
-      "Site" : [ "pharmacy-1" ],
+      "Site" : [ "central-store" ],
       "Name" : [ "qa1-person" ]
     },
     "enabled" : true,
@@ -81,7 +81,7 @@
     "email" : "qa2@gmail.com",
     "emailVerified" : false,
     "attributes" : {
-      "Site" : [ "pharmacy-2" ],
+      "Site" : [ "central-store" ],
       "Name" : [ "qa2-person" ]
     },
     "enabled" : true,
