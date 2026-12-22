@@ -9,7 +9,7 @@ export function datetimeLocalToIso(date: DatetimeLocalString){
 	return isoDate.toISOString()
 }
 
-export function isoToDatetimeLocal(date: IsoTimestampString){
+export function isoToDisplayDatetimeLocal(date: IsoTimestampString){
 	const parsedIso = parseISO(date)
 	return format(parsedIso, 'PPP p')
 }

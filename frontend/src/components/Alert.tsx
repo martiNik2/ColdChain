@@ -6,8 +6,6 @@ const VariantClassNames : Record<MessageVariant, string> = {
 	error: 'border-excursion'
 }
 
-export const ALERT_DURATION = 4000
-
 export type MessageVariant = 'info' | 'error' | 'success'
 
 export interface AlertProps {

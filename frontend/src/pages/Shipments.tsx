@@ -13,7 +13,7 @@ import { useUpdateShipmentMutation } from "../hooks/mutations"
 import { useProfileInfo } from "../hooks/useProfileInfo"
 import ShipmentFilter from "../components/ShipmentFilter"
 import ShipmentsOverview from "../components/ShipmentsOverview"
-import { hasPermission } from "../types/auth-types"
+import { hasPermission } from "@/utils/auth-utils"
 
 export default function ShipmentsPage(){
 	const auth = useAuth()

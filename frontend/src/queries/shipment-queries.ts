@@ -9,7 +9,7 @@ export const getShipmentsRequest = async (destination?: string): Promise<Shipmen
 		url.searchParams.set('destination',destination)
 	}
 
-	const response = await fetch(url)
+	const response = await fetch(url.toString())
 
 	if (!response.ok) {
 		throw new Error('Failed to fetch shipments')
@@ -57,11 +57,11 @@ export const updateShipmentsRequest = async (shipment: UpdateShipmentDTO) => {
 	)
 
 	if (response.status==422){
-		throw new Error('Shipment creation failed. Check the inputs then try again')
+		throw new Error('Failed to update shipment. Check the inputs then try again')
 	}
 
 	if (!response.ok){
-		throw new Error('Failed to create shipment')
+		throw new Error('Failed to update shipment')
 	}
 }
 

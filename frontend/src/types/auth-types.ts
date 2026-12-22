@@ -1,10 +1,9 @@
-import type { User } from "./domain-types"
 
 type Role = keyof typeof ROLES
-type Permission = (typeof ROLES)[Role][number]
+export type Permission = (typeof ROLES)[Role][number]
 
 
-const ROLES = {
+export const ROLES = {
 	admin: [
 		"view:shipments",
 		"view:audit_entries",
@@ -33,16 +32,3 @@ const ROLES = {
 		"view:loggers",
 	]
 } as const
-
-export function hasPermission(
-	user: Pick<User,"role"> | null | undefined, 
-	permission: Permission
-	): boolean {
-	if (!user?.role){
-		return false
-	}
-
-	const permissions = ROLES[user.role] as readonly Permission[] | undefined
-	return permissions?.includes(permission) ?? false
-}
-
