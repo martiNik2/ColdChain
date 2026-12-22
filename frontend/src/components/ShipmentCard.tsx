@@ -1,9 +1,9 @@
 import { useNavigate } from "react-router";
 import type { Shipment } from "../types/domain-types";
 import Button from "./Button";
-import { isoToDatetimeLocal } from "../utils/date";
 import { useProfileInfo } from "../hooks/useProfileInfo";
-import { hasPermission } from "../types/auth-types";
+import { hasPermission } from "@/utils/auth-utils";
+import { isoToDisplayDatetimeLocal } from "../utils/date";
 
 
 interface ShipmentCardProps {
@@ -12,7 +12,7 @@ interface ShipmentCardProps {
 }
 
 export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
-	const expectedArrivalTime = isoToDatetimeLocal(shipment.expected_arrival)
+	const expectedArrivalTime = isoToDisplayDatetimeLocal(shipment.expected_arrival)
 	const nav = useNavigate()
 	const { mainRole } = useProfileInfo()
 	const canUpdate = hasPermission({ role: mainRole}, "update:shipments")

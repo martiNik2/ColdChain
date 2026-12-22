@@ -1,9 +1,9 @@
 import { create } from 'zustand'
-import { ALERT_DURATION, type AlertProps } from '../components/Alert'
+import type { AlertProps } from '../components/Alert'
 
 type ActiveAlert = { id: number } & AlertProps
 
-
+const ALERT_DURATION = 4000
 
 type AlertState = {
 	alert: ActiveAlert | null,

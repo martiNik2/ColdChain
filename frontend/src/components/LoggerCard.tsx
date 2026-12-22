@@ -2,7 +2,7 @@ import type { Logger } from "../types/domain-types";
 import Button from "./Button";
 import { isCalibrationExpired } from "../utils/calibration-date";
 import { useProfileInfo } from "../hooks/useProfileInfo";
-import { hasPermission } from "../types/auth-types";
+import { hasPermission } from "@/utils/auth-utils";
 
 interface LoggerCardProps {
 	logger: Logger
