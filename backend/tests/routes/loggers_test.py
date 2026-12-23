@@ -45,7 +45,7 @@ async def test_get_loggers_integration(client, get_db):
 
 		body = res.json()
 		returned_ids = {row["id"] for row in body}
-		assert set(returned_ids).issubset(inserted_ids)
+		assert set(inserted_ids).issubset(returned_ids)
 
 	finally:
 		await query_db(
@@ -88,19 +88,25 @@ async def test_get_logger_by_id_integration(client, get_db):
 async def test_post_logger_integration(client, get_db):
 	now = datetime.datetime.now().date().isoformat()
 
+	id=""
 	try:
 		headers = {'Content-Type': 'application/json'}
 		payload = {'calibration_date': f'{now}'}
 		res = await client.post('/loggers', headers=headers, json=payload)
 
 		body = res.json()
+		id = str(body["id"]) if body["id"] else None
+
+		if not id:
+			raise RuntimeError('could not parse the id from the response')
+
 		assert res.status_code == 201
 		assert body["calibration_date"] == now
 	finally:
 		await query_db(
 			get_db,
-			'DELETE FROM loggers WHERE calibration_date = %s',
-			(now,)
+			'DELETE FROM loggers WHERE id = %s',
+			(id,)
 		)
 
 
@@ -122,7 +128,7 @@ async def test_put_logger_integration(client, get_db):
 	try:
 		headers = {'Content-Type': 'application/json'}
 		payload = {
-			'id': loggers[0].id,
+			'id': str(loggers[0].id),
 			'calibration_date': f'{now}'
 		}
 
