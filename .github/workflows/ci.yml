@@ -10,7 +10,7 @@ on:
 jobs:
   backend-tests:
     name: test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     defaults:
       run:
@@ -33,7 +33,7 @@ jobs:
       - name: set up python
         uses: actions/setup-python@v5
         with:
-          python-version: 3.14.4
+          python-version: 3.14
           cache: pip
           cache-dependency-path: backend/requirements.txt
 
