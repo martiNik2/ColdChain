@@ -9,12 +9,18 @@ import os
 
 T = TypeVar('T')
 
-db_user=os.getenv('POSTGRES_USER')
+db_host = os.getenv('POSTGRES_HOST', 'postgresql')
+db_name = os.getenv('POSTGRES_DB', 'coldchaindb')
+db_port = os.getenv('POSTGRES_PORT', '5432')
+db_user = os.getenv('POSTGRES_USER')
 db_password=os.getenv('POSTGRES_PASSWORD')
+
 conn_info=make_conninfo(
-	'host=postgresql port=5432 dbname=coldchaindb', 
+	host=db_host,
 	user=db_user, 
-	password=db_password
+	password=db_password,
+	port=db_port,
+	dbname=db_name
 )
 
 connection_pool = psycopg_pool.AsyncConnectionPool(
