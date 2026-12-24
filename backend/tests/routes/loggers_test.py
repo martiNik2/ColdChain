@@ -37,7 +37,7 @@ async def test_get_loggers_integration(client):
 	if not loggers:
 		raise RuntimeError('could not fetch records from the database')
 
-	inserted_ids = {str(logger.id) for logger in loggers}
+	inserted_ids = [str(logger.id) for logger in loggers]
 
 	try:
 		res = await client.get('/loggers')
