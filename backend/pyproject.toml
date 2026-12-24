@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coldchain-backend"
+version = "0.1.0"
+requires-python = ">=3.14.4"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["utils*", "routes/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["..", "."]
+testpaths = ["tests"]
+markers = ["integration: tests that require a live PostgreSQL database"]
