@@ -15,8 +15,3 @@ async def client():
 			yield ac
 
 
-
-@pytest.fixture
-async def get_db():
-	async with get_transaction() as tr:
-		yield tr

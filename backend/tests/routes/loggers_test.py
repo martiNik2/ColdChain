@@ -1,8 +1,7 @@
 from backend.main import app
 from fastapi.testclient import TestClient
-from data.data_access import query_db
+from data.data_access import query_db, get_transaction
 import pytest
-from httpx import ASGITransport, AsyncClient
 from data.models import Logger
 import datetime
 
@@ -18,22 +17,22 @@ async def test_get_no_loggers_integration(client):
 
 @pytest.mark.integration
 @pytest.mark.anyio
-async def test_get_loggers_integration(client, get_db):
+async def test_get_loggers_integration(client):
 	now = datetime.datetime.now().date().isoformat()
 	past = (datetime.datetime.now() - datetime.timedelta(weeks=3)).date().isoformat()
 
-	loggers = await query_db(
-		get_db,
-		"""
-		INSERT INTO loggers (calibration_date)
-		VALUES
-		(%s),(%s)
-		RETURNING *
-		""",
-		(now, past),
-		Logger
-	)
-	await get_db.commit()
+	async with get_transaction() as tr:
+		loggers = await query_db(
+			tr,
+			"""
+			INSERT INTO loggers (calibration_date)
+			VALUES
+			(%s),(%s)
+			RETURNING *
+			""",
+			(now, past),
+			Logger
+		)
 
 	if not loggers:
 		raise RuntimeError('could not fetch records from the database')
@@ -49,26 +48,27 @@ async def test_get_loggers_integration(client, get_db):
 		assert set(inserted_ids).issubset(returned_ids)
 
 	finally:
-		await query_db(
-			get_db,
-			'DELETE FROM loggers WHERE id = ANY(%s)',
-			(inserted_ids,)
-		)
+		async with get_transaction() as tr:
+			await query_db(
+				tr,
+				'DELETE FROM loggers WHERE id = ANY(%s)',
+				(inserted_ids,)
+			)
 
 	
 @pytest.mark.integration
 @pytest.mark.anyio
-async def test_get_logger_by_id_integration(client, get_db):
+async def test_get_logger_by_id_integration(client):
 	now = datetime.datetime.now().date().isoformat()
 
-	loggers = await query_db(
-		get_db,
-		'SELECT * FROM create_logger(%s)',
-		(now,),
-		Logger
-	)
+	async with get_transaction() as tr:
+		loggers = await query_db(
+			tr,
+			'SELECT * FROM create_logger(%s)',
+			(now,),
+			Logger
+		)
 
-	await get_db.commit()
 	if not loggers:
 		raise RuntimeError('could not fetch records from database')
 
@@ -78,17 +78,19 @@ async def test_get_logger_by_id_integration(client, get_db):
 		body = res.json()
 		assert res.status_code == 200
 		assert body["calibration_date"] == now
+
 	finally:
-		await query_db(
-			get_db,
-			'DELETE FROM loggers WHERE id = %s',
-			(loggers[0].id,),
-		)
+		async with get_transaction() as tr:
+			await query_db(
+				tr,
+				'DELETE FROM loggers WHERE id = %s',
+				(loggers[0].id,),
+			)
 
 
 @pytest.mark.integration
 @pytest.mark.anyio
-async def test_post_logger_integration(client, get_db):
+async def test_post_logger_integration(client):
 	now = datetime.datetime.now().date().isoformat()
 
 	id = None
@@ -106,27 +108,28 @@ async def test_post_logger_integration(client, get_db):
 		assert res.status_code == 201
 		assert body["calibration_date"] == now
 	finally:
-		await query_db(
-			get_db,
-			'DELETE FROM loggers WHERE id = %s',
-			(id,)
-		)
+		async with get_transaction() as tr:
+			await query_db(
+				tr,
+				'DELETE FROM loggers WHERE id = %s',
+				(id,)
+			)
 
 
 @pytest.mark.integration
 @pytest.mark.anyio
-async def test_put_logger_integration(client, get_db):
+async def test_put_logger_integration(client):
 	calibration_date = datetime.datetime(2026, 12, 30).date().isoformat()
 	now = datetime.datetime.now().date().isoformat()
 
-	loggers = await query_db(
-		get_db,
-		'SELECT * FROM create_logger(%s)',
-		(calibration_date,),
-		Logger
-	)
+	async with get_transaction() as tr:
+		loggers = await query_db(
+			tr,
+			'SELECT * FROM create_logger(%s)',
+			(calibration_date,),
+			Logger
+		)
 
-	await get_db.commit()
 	if not loggers:
 		raise RuntimeError('could not fetch records from the database')
 
@@ -143,9 +146,10 @@ async def test_put_logger_integration(client, get_db):
 		assert res.status_code == 200
 		assert body["calibration_date"] == now
 	finally:
-		await query_db(
-			get_db,
-			'DELETE FROM loggers WHERE id = %s',
-			(loggers[0].id,)
-		)
+		async with get_transaction() as tr:
+			await query_db(
+				tr,
+				'DELETE FROM loggers WHERE id = %s',
+				(loggers[0].id,)
+			)
 
