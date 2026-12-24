@@ -18,7 +18,7 @@ async def test_shipments_get_none_integration(client):
 async def test_shipments_get_integration(client):
 	async with get_transaction() as tr:
 		now = datetime.datetime.now().date().isoformat()
-		exp = datetime.datetime(2027, 1, 2).isoformat()
+		exp = datetime.datetime(2027, 1, 23, tzinfo=datetime.timezone.utc).isoformat()
 
 		loggers = await query_db(
 			tr,
@@ -86,7 +86,7 @@ async def test_shipments_post_integration(client):
 			raise RuntimeError('could not create logger')
 
 	try:
-		exp = datetime.datetime(2027, 1, 23).isoformat()
+		exp = datetime.datetime(2027, 1, 23, tzinfo=datetime.timezone.utc).isoformat()
 		payload = {
 			"product" :"TG vaccines",
 			"lots" : "lot 23",
@@ -125,7 +125,7 @@ async def test_shipments_post_integration(client):
 async def test_shipments_put_integration(client):
 	async with get_transaction() as tr:
 		now = datetime.datetime.now().date().isoformat()
-		exp = datetime.datetime(2027, 1, 2).isoformat()
+		exp = datetime.datetime(2027, 1, 23, tzinfo=datetime.timezone.utc).isoformat()
 
 		loggers = await query_db(
 			tr,
@@ -148,7 +148,7 @@ async def test_shipments_put_integration(client):
 			raise RuntimeError('could not create shipment')
 
 	try:
-		exp = datetime.datetime(2027, 1, 23).isoformat()
+		exp = datetime.datetime(2027, 1, 23, tzinfo=datetime.timezone.utc).isoformat()
 		payload = {
 			"id":str(shipments[0].id),
 			"state": "in-transit",
