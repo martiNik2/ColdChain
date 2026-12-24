@@ -44,8 +44,8 @@ async def test_get_loggers_integration(client):
 		assert res.status_code == 200
 
 		body = res.json()
-		returned_ids = {row["id"] for row in body}
-		assert inserted_ids.issubset(returned_ids)
+		returned_ids = [row["id"] for row in body]
+		assert set(inserted_ids).issubset(returned_ids)
 
 	finally:
 		async with get_transaction() as tr:
