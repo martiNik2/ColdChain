@@ -33,6 +33,7 @@ async def test_get_loggers_integration(client, get_db):
 		(now, past),
 		Logger
 	)
+	await get_db.commit()
 
 	if not loggers:
 		raise RuntimeError('could not fetch records from the database')
@@ -66,6 +67,8 @@ async def test_get_logger_by_id_integration(client, get_db):
 		(now,),
 		Logger
 	)
+
+	await get_db.commit()
 	if not loggers:
 		raise RuntimeError('could not fetch records from database')
 
@@ -88,7 +91,7 @@ async def test_get_logger_by_id_integration(client, get_db):
 async def test_post_logger_integration(client, get_db):
 	now = datetime.datetime.now().date().isoformat()
 
-	id=""
+	id = None
 	try:
 		headers = {'Content-Type': 'application/json'}
 		payload = {'calibration_date': f'{now}'}
@@ -122,6 +125,8 @@ async def test_put_logger_integration(client, get_db):
 		(calibration_date,),
 		Logger
 	)
+
+	await get_db.commit()
 	if not loggers:
 		raise RuntimeError('could not fetch records from the database')
 
