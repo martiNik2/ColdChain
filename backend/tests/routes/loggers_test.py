@@ -37,7 +37,7 @@ async def test_get_loggers_integration(client):
 	if not loggers:
 		raise RuntimeError('could not fetch records from the database')
 
-	inserted_ids = [logger.id for logger in loggers]
+	inserted_ids = {str(logger.id) for logger in loggers}
 
 	try:
 		res = await client.get('/loggers')
@@ -45,7 +45,7 @@ async def test_get_loggers_integration(client):
 
 		body = res.json()
 		returned_ids = {row["id"] for row in body}
-		assert set(inserted_ids).issubset(returned_ids)
+		assert inserted_ids.issubset(returned_ids)
 
 	finally:
 		async with get_transaction() as tr:
