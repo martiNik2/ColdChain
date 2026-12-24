@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+
+
+jobs:
+  backend-tests:
+    name: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5432:5432
+        env:
+          POSTGRES_DB: coldchain_ci
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10 
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+      
+      - name: set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: 3.14
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: install python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install --no-deps -e .
+
+      - name: run unit tests
+        run: pytest -m "not integration" -v
+      
+      - name: load schema
+        env:
+          PGPASSWORD: ci_password
+        run: |
+          set -e
+          psql -p 5432 -h 127.0.0.1 -U ci_user -d coldchain_ci -v ON_ERROR_STOP=1 -f ../db/schema/tables.sql
+          for f in ../db/db_functions/*.sql; do
+            psql -p 5432 -h 127.0.0.1 -U ci_user -d coldchain_ci -v ON_ERROR_STOP=1 -f "$f"
+          done
+      
+      - name: run integration tests
+        env:
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: 5432
+          POSTGRES_DB: coldchain_ci
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_password
+          PYTHONPATH: .
+        run: pytest -m integration -v
+
+  frontend-tests:
+    name: frontend tests by vitest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: set up node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      
+      - name: install packages
+        run: npm ci
+      
+      - name: run vite tests
+        run: npm run test
+      
