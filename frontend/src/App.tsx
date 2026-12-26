@@ -7,6 +7,7 @@ import LoggersPage from "./pages/Loggers";
 import ErrorPage from "./pages/Error";
 import { useAlert } from "./hooks/useAlert";
 import Alert from "./components/Alert";
+import AlertsPage from "./pages/Alerts";
 
 export default function App() {
 	const alert = useAlert((state)=> state.alert)
@@ -27,6 +28,7 @@ export default function App() {
 					<Route path="/shipments" element={<ShipmentsPage/>}/>	
 					<Route path="/shipments/create" element={<CreateShipmentPage/>}/>	
 					<Route path="/loggers" element={<LoggersPage/>}/>	
+					<Route path="/alerts" element={<AlertsPage/>}/>	
 					<Route path="/*" element={
 						<ErrorPage
 							status_code={404}
