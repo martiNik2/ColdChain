@@ -1,5 +1,6 @@
 import routes.loggers as l
 import routes.shipments as s
+import routes.alerts as a
 import data.data_access as data_access
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,3 +21,4 @@ if (os.getenv('FASTAPI_ENV','development') == 'development'):
 
 app.include_router(l.loggers_router)
 app.include_router(s.shipments_router)
+app.include_router(a.alerts_router)
