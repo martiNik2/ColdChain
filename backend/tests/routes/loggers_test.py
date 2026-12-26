@@ -1,10 +1,10 @@
-from backend.main import app
-from fastapi.testclient import TestClient
+from main import app
 from utils.auth import AuthContext, get_auth_context
 from data.data_access import query_db, get_transaction
 import pytest
 from data.models import Logger
 import datetime
+from fastapi.routing import APIRoute
 
 def mock_auth_context():
     print("MOCK AUTH CALLED")
@@ -90,6 +90,13 @@ async def test_get_loggers_integration(client):
 	app.dependency_overrides[get_auth_context] = mock_auth_context
 
 	try:
+		route_deps = {
+    		dep.call
+    		for route in app.routes
+    		if isinstance(route, APIRoute)
+    		for dep in route.dependant.dependencies
+		}
+		assert get_auth_context in route_deps, route_deps
 		res = await client.get(
 			'/loggers',
 			headers={'Authorization':'Bearer token'}
