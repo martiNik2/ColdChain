@@ -36,5 +36,12 @@ CREATE TABLE IF NOT EXISTS audit_entries(
 	time TIMESTAMPTZ DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS alerts(
+	id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+	title TEXT NOT NULL,
+	body TEXT NOT NULL,
+	target_site TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS shipment_id_idx ON shipments(id);
 CREATE INDEX IF NOT EXISTS logger_id_idx ON loggers(id);

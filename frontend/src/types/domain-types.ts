@@ -5,6 +5,15 @@ export type ShipmentState = 'created' | 'in-transit'
 | 'delivered' | 'quarantined' | 'accepted' | 'discarded'
 
 
+export type Alert = {
+	id: string,
+	title: string,
+	body: string
+	target_site: string
+}
+
+
+
 export type User = {
 	id: string,
 	name: string,

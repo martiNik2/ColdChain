@@ -5,6 +5,12 @@ import uuid # using uuid v4, NOT v7
 
 ShipmentState = Literal['created','in-transit','delivered','quarantined','accepted','discarded']
 
+class Alert(BaseModel):
+	id: uuid.UUID
+	title: str
+	body: str
+	target_site: str
+
 class Logger(BaseModel):
 	id: uuid.UUID
 	calibration_date: datetime.date
