@@ -6,7 +6,13 @@ import pytest
 from data.models import Logger
 import datetime
 
-
+def mock_auth_context():
+    print("MOCK AUTH CALLED")
+    return AuthContext(
+        user_id='2',
+        role='dispatcher',
+        site='central-store'
+    )
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_get_no_token_integration(client):
@@ -81,11 +87,7 @@ async def test_get_loggers_integration(client):
 	inserted_ids = [str(logger.id) for logger in loggers]
 
 
-	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
-		user_id='2',
-		role='dispatcher',
-		site='central-store'
-	)
+	app.dependency_overrides[get_auth_context] = mock_auth_context
 
 	try:
 		res = await client.get(

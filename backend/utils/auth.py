@@ -71,6 +71,9 @@ def get_auth_context(creds: HTTPAuthorizationCredentials = Depends(security)) ->
 def require_role(*allowed: Role):
 	allowed_set = {role.lower() for role in allowed}
 	def _check(auth: AuthContext = Depends(get_auth_context)) -> AuthContext:
+		print("REQUIRE_ROLE EXECUTED")
+		print("AUTH CONTEXT:", auth)
+		print("ALLOWED:", allowed_set)
 		if auth.role not in allowed_set:
 			raise HTTPException(
 				status_code=status.HTTP_403_FORBIDDEN,
