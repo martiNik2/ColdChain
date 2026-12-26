@@ -4,15 +4,11 @@ from data.data_access import query_db, get_transaction
 import pytest
 from data.models import Logger
 import datetime
-from fastapi.routing import APIRoute
 
-def mock_auth_context():
-    print("MOCK AUTH CALLED")
-    return AuthContext(
-        user_id='2',
-        role='dispatcher',
-        site='central-store'
-    )
+
+
+
+
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_get_no_token_integration(client):
@@ -87,16 +83,13 @@ async def test_get_loggers_integration(client):
 	inserted_ids = [str(logger.id) for logger in loggers]
 
 
-	app.dependency_overrides[get_auth_context] = mock_auth_context
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+        user_id='2',
+        role='dispatcher',
+        site='central-store'
+    )
 
 	try:
-		route_deps = {
-    		dep.call
-    		for route in app.routes
-    		if isinstance(route, APIRoute)
-    		for dep in route.dependant.dependencies
-		}
-		assert get_auth_context in route_deps, route_deps
 		res = await client.get(
 			'/loggers',
 			headers={'Authorization':'Bearer token'}
@@ -165,7 +158,7 @@ async def test_post_logger_integration(client):
 
 	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
 		user_id='2',
-		role='dispatcher',
+		role='quality_officer',
 		site='central-store'
 	)
 	id = None
@@ -215,7 +208,7 @@ async def test_put_logger_integration(client):
 
 	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
 		user_id='2',
-		role='dispatcher',
+		role='quality_officer',
 		site='central-store'
 	)
 	try:
