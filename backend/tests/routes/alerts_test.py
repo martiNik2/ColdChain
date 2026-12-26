@@ -69,7 +69,7 @@ async def test_get_alerts_integration(client):
 			(%s,%s,%s),(%s,%s,%s)
 			RETURNING *
 			""",
-			('dispatch','shipment dispatched','central-store','excursion','shipment excursion','pharmacy-2'),
+			('dispatch','shipment dispatched','central-store','excursion','shipment excursion','central-store'),
 			Alert
 		)
 
