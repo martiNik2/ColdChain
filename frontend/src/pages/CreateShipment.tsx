@@ -20,7 +20,7 @@ export default function CreateShipmentPage(){
 	const canCreate = hasPermission({role: mainRole}, "create:shipments")
 	const { isLoading, error, data: loggers } = useQuery({
 		queryKey: ['loggers'],
-		queryFn: getLoggersRequest,
+		queryFn: () => getLoggersRequest(auth.user?.access_token),
 		enabled: auth.isAuthenticated
 	})
 

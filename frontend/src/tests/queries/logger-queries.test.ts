@@ -47,11 +47,16 @@ describe('logger get fetch request function', () => {
 			}
 		))
 
-		const result = await getLoggersRequest()
+		const result = await getLoggersRequest('token')
 		expect(result).toEqual(payload)
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		expect(fetchMock).toHaveBeenCalledWith(
-			expect.stringContaining('/loggers')
+			expect.stringContaining('/loggers'),
+			expect.objectContaining({
+				"headers":{
+					'Authorization' : 'Bearer token'
+				}
+			})
 		)
 	})
 
