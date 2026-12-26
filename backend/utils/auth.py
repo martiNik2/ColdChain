@@ -36,7 +36,6 @@ def get_auth_context(creds: HTTPAuthorizationCredentials = Depends(security)) ->
 		)
 
 	except jwt.PyJWTError as exc:
-		print(exc)
 		raise HTTPException(
 			status_code=status.HTTP_401_UNAUTHORIZED,
 			detail="Invalid or expired token"
