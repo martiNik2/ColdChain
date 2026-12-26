@@ -8,9 +8,9 @@ const SYSTEM_ROLES = [
 ]
 
 const ROLE_PAGES = {
-	"dispatcher" : ['loggers', 'shipments'],
-	"receiver": ['shipments'],
-	"quality_officer": ['shipments', 'loggers'],
+	"dispatcher" : ['loggers', 'shipments','alerts'],
+	"receiver": ['shipments','alerts'],
+	"quality_officer": ['shipments', 'loggers', 'alerts'],
 	"admin": ['loggers', 'shipments', 'dashboard']
 } as Record<Role, string[]>
 
