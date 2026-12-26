@@ -27,7 +27,7 @@ export default function LoggersPage() {
 
 	const {isLoading, data: loggers, error} = useQuery({
 		queryKey:['loggers'],
-		queryFn: getLoggersRequest,
+		queryFn: () => getLoggersRequest(auth.user?.access_token),
 		enabled: auth.isAuthenticated && canView
 	})
 

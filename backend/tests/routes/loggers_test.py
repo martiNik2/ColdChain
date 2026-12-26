@@ -1,5 +1,5 @@
-from backend.main import app
-from fastapi.testclient import TestClient
+from main import app
+from utils.auth import AuthContext, get_auth_context
 from data.data_access import query_db, get_transaction
 import pytest
 from data.models import Logger
@@ -7,13 +7,56 @@ import datetime
 
 
 
+
+
+@pytest.mark.integration
+@pytest.mark.anyio
+async def test_get_no_token_integration(client):
+	res = await client.get('/loggers')
+
+	assert res.status_code == 401
+
+
+@pytest.mark.integration
+@pytest.mark.anyio
+async def test_get_invalid_role_integration(client):
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+		user_id='2',
+		role='receiver',
+		site='central-store'
+	)
+	try:
+		res = await client.get(
+			'/loggers',
+			headers={'Authorization':'Bearer token'}
+		)
+
+		assert res.status_code == 403
+	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
+
+
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_get_no_loggers_integration(client):
-	res = await client.get('/loggers')
-	assert res.status_code == 200
-	assert res.json() == []
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+		user_id='2',
+		role='dispatcher',
+		site='central-store'
+	)
+	try:
+
+		res = await client.get(
+			'/loggers',
+			headers={'Authorization':'Bearer token'}
+		)
+
+		assert res.status_code == 200
+		assert res.json() == []
 	
+	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
+
 
 @pytest.mark.integration
 @pytest.mark.anyio
@@ -39,8 +82,18 @@ async def test_get_loggers_integration(client):
 
 	inserted_ids = [str(logger.id) for logger in loggers]
 
+
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+        user_id='2',
+        role='dispatcher',
+        site='central-store'
+    )
+
 	try:
-		res = await client.get('/loggers')
+		res = await client.get(
+			'/loggers',
+			headers={'Authorization':'Bearer token'}
+		)
 		assert res.status_code == 200
 
 		body = res.json()
@@ -48,6 +101,7 @@ async def test_get_loggers_integration(client):
 		assert set(inserted_ids).issubset(returned_ids)
 
 	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
 		async with get_transaction() as tr:
 			await query_db(
 				tr,
@@ -72,14 +126,23 @@ async def test_get_logger_by_id_integration(client):
 	if not loggers:
 		raise RuntimeError('could not fetch records from database')
 
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+		user_id='2',
+		role='dispatcher',
+		site='central-store'
+	)
 	try:
-		res = await client.get(f'/loggers/{loggers[0].id}')
+		res = await client.get(
+			f'/loggers/{loggers[0].id}',
+			headers={'Authorization':'Bearer token'}
+		)
 
 		body = res.json()
 		assert res.status_code == 200
 		assert body["calibration_date"] == now
 
 	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
 		async with get_transaction() as tr:
 			await query_db(
 				tr,
@@ -93,21 +156,30 @@ async def test_get_logger_by_id_integration(client):
 async def test_post_logger_integration(client):
 	now = datetime.datetime.now().date().isoformat()
 
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+		user_id='2',
+		role='quality_officer',
+		site='central-store'
+	)
 	id = None
 	try:
-		headers = {'Content-Type': 'application/json'}
+		headers = {
+			'Content-Type': 'application/json',
+			'Authorization' : 'Bearer token'
+		}
 		payload = {'calibration_date': f'{now}'}
 		res = await client.post('/loggers', headers=headers, json=payload)
 
+		assert res.status_code == 201
+
 		body = res.json()
 		id = str(body["id"]) if body["id"] else None
-
 		if not id:
 			raise RuntimeError('could not parse the id from the response')
 
-		assert res.status_code == 201
 		assert body["calibration_date"] == now
 	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
 		async with get_transaction() as tr:
 			await query_db(
 				tr,
@@ -133,8 +205,17 @@ async def test_put_logger_integration(client):
 	if not loggers:
 		raise RuntimeError('could not fetch records from the database')
 
+
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+		user_id='2',
+		role='quality_officer',
+		site='central-store'
+	)
 	try:
-		headers = {'Content-Type': 'application/json'}
+		headers = {
+			'Content-Type': 'application/json',
+			'Authorization' : 'Bearer token'
+		}
 		payload = {
 			'id': str(loggers[0].id),
 			'calibration_date': f'{now}'
@@ -142,10 +223,12 @@ async def test_put_logger_integration(client):
 
 		res = await client.put('/loggers', headers=headers, json=payload)
 
-		body = res.json()
 		assert res.status_code == 200
+
+		body = res.json()
 		assert body["calibration_date"] == now
 	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
 		async with get_transaction() as tr:
 			await query_db(
 				tr,

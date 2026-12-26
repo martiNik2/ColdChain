@@ -1,16 +1,38 @@
 import datetime
+from main import app
+from utils.auth import AuthContext, get_auth_context
 
 import pytest
 from data.models import Logger, Shipment
 from data.data_access import get_transaction, query_db
 
+
+@pytest.mark.integration
+@pytest.mark.anyio
+async def test_shipments_get_no_token(client):
+	res = await client.get('/shipments')
+
+	assert res.status_code == 401
+
+
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_shipments_get_none_integration(client):
-	res = await client.get('/shipments')
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+		user_id='3',
+		site='pharmacy-2',
+		role='receiver'
+	)
+	try:
+		res = await client.get(
+			'/shipments',
+			headers={'Authorization' : 'Bearer token'}
+		)
 
-	assert res.status_code == 200
-	assert res.json() == []
+		assert res.status_code == 200
+		assert res.json() == []
+	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
 
 
 @pytest.mark.integration
@@ -40,21 +62,34 @@ async def test_shipments_get_integration(client):
 		if not shipments:
 			raise RuntimeError('could not create shipment')
 
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+		user_id='3',
+		site='pharmacy-1',
+		role='receiver'
+	)
+
 	try:
-		res = await client.get('/shipments')
+		res = await client.get(
+			'/shipments',
+			headers={'Authorization' : 'Bearer token'}
+		)
 		assert res.status_code == 200
 
 		body = res.json()
 		res_ids = {shipment["id"] for shipment in body}
 		assert str(shipments[0].id) in res_ids
 
-		res = await client.get(f'/shipments/{shipments[0].id}')
+		res = await client.get(
+			f'/shipments/{shipments[0].id}',
+			headers={'Authorization' : 'Bearer token'}
+		)
 		assert res.status_code == 200
 
 		body = res.json()
 		assert body["id"] == str(shipments[0].id)
 
 	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
 		async with get_transaction() as tr:
 			await query_db(
 				tr,
@@ -85,6 +120,12 @@ async def test_shipments_post_integration(client):
 		if not loggers:
 			raise RuntimeError('could not create logger')
 
+
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+		user_id='3',
+		site='pharmacy-2',
+		role='dispatcher'
+	)
 	try:
 		exp = datetime.datetime(2027, 1, 23, tzinfo=datetime.timezone.utc).isoformat()
 		payload = {
@@ -97,7 +138,11 @@ async def test_shipments_post_integration(client):
 			"expected_arrival": exp
 		}
 
-		res = await client.post('/shipments', json=payload)
+		res = await client.post(
+			'/shipments',
+			json=payload,
+			headers={'Authorization' : 'Bearer token'}
+		)
 		assert res.status_code == 201
 
 		body = res.json()
@@ -105,6 +150,7 @@ async def test_shipments_post_integration(client):
 		assert body["release_actor_id"] is None
 
 	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
 		async with get_transaction() as tr:
 			await query_db(
 				tr,
@@ -147,6 +193,11 @@ async def test_shipments_put_integration(client):
 		if not shipments:
 			raise RuntimeError('could not create shipment')
 
+	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
+		user_id='3',
+		site='pharmacy-2',
+		role='quality_officer'
+	)
 	try:
 		exp = datetime.datetime(2027, 1, 23, tzinfo=datetime.timezone.utc).isoformat()
 		payload = {
@@ -155,7 +206,11 @@ async def test_shipments_put_integration(client):
 			"excursion" : True
 		}
 
-		res = await client.put('/shipments', json=payload)
+		res = await client.put(
+			'/shipments',
+			json=payload,
+			headers={'Authorization' : 'Bearer token'}
+			)
 		assert res.status_code == 200
 
 		body = res.json()
@@ -164,6 +219,7 @@ async def test_shipments_put_integration(client):
 		assert body["excursion"] == True
 
 	finally:
+		app.dependency_overrides.pop(get_auth_context, None)
 		async with get_transaction() as tr:
 			await query_db(
 				tr,
