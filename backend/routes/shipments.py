@@ -1,4 +1,5 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from utils.auth import AuthContext, require_role
 from data.models import Logger, Shipment
 from fastapi import APIRouter, HTTPException, status, Body
 import data.data_access as d
@@ -11,7 +12,7 @@ shipments_router = APIRouter(tags=['Shipments'])
 
 
 @shipments_router.get('/shipments', response_model=list[Shipment])
-async def get_shipments(destination: str | None = None):
+async def get_shipments(destination: str | None = None, auth : AuthContext = Depends(require_role('admin','dispatcher','quality_officer','receiver'))):
 	async with d.get_transaction() as tr:
 		shipments = await d.query_db(
 			tr,
@@ -23,7 +24,7 @@ async def get_shipments(destination: str | None = None):
 		return shipments
 
 @shipments_router.get('/shipments/{id}', response_model=Shipment)
-async def get_shipment(id: uuid.UUID):
+async def get_shipment(id: uuid.UUID, auth : AuthContext = Depends(require_role('admin','dispatcher','quality_officer','receiver'))):
 	async with d.get_transaction() as tr:
 		shipments = await d.query_db(
 			tr,
@@ -41,7 +42,10 @@ async def get_shipment(id: uuid.UUID):
 		return shipments[0]
 
 @shipments_router.post('/shipments', response_model=Shipment, status_code=status.HTTP_201_CREATED)
-async def create_shipment(shipment: dto.CreateShipmentDTO):
+async def create_shipment(
+	shipment: dto.CreateShipmentDTO,
+	auth : AuthContext = Depends(require_role('dispatcher'))
+	):
 	async with d.get_transaction() as tr:
 		logger = await d.query_db(
 			tr,
@@ -78,7 +82,10 @@ async def create_shipment(shipment: dto.CreateShipmentDTO):
 		return shipments[0]
 
 @shipments_router.put('/shipments', response_model=Shipment)
-async def put_shipment(shipment: dto.UpdateShipmentDTO):
+async def put_shipment(
+	shipment: dto.UpdateShipmentDTO,
+	auth : AuthContext = Depends(require_role('dispatcher','quality_officer','receiver'))
+	):
 	async with d.get_transaction() as tr:
 		updated_shipment = await d.query_db(
 			tr,

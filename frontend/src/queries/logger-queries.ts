@@ -5,8 +5,12 @@ import type { UpdateLoggerDTO } from "../types/dtos"
 
 
 
-export const getLoggersRequest = async () : Promise<Logger[]> => {
-	const response = await fetch(`${API_URL}/loggers`)
+export const getLoggersRequest = async (token?: string) : Promise<Logger[]> => {
+	const response = await fetch(`${API_URL}/loggers`, {
+		headers:{
+			'Authorization': `Bearer ${token}`
+		}
+	})
 
 	if (!response.ok){
 		throw new Error('Failed to fetch loggers')
@@ -15,12 +19,13 @@ export const getLoggersRequest = async () : Promise<Logger[]> => {
 	return response.json()
 }
 
-export const updateLoggerRequest = async (logger: UpdateLoggerDTO) : Promise<void> => {
+export const updateLoggerRequest = async (logger: UpdateLoggerDTO, token?: string) : Promise<void> => {
 	const response = await fetch(
 		`${API_URL}/loggers`,
 		{
 			headers: {
-				'Content-Type' : 'application/json'
+				'Content-Type' : 'application/json',
+				'Authorization': `Bearer ${token}`
 			},
 			method: 'PUT',
 			body: JSON.stringify(logger)
@@ -39,12 +44,13 @@ export const updateLoggerRequest = async (logger: UpdateLoggerDTO) : Promise<voi
 	}
 }
 
-export const createLoggerRequest = async (calibration_date: CalendarDateString) => {
+export const createLoggerRequest = async (calibration_date: CalendarDateString, token?: string) => {
 	const response = await fetch(
 		`${API_URL}/loggers`,
 		{
 			headers: {
-				'Content-Type' : 'application/json'
+				'Content-Type' : 'application/json',
+				'Authorization': `Bearer ${token}`
 			},
 			method: 'POST',
 			body: JSON.stringify({ calibration_date })
@@ -59,4 +65,3 @@ export const createLoggerRequest = async (calibration_date: CalendarDateString) 
 		throw new Error('An unknown error has occurred')
 	}
 }
-

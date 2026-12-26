@@ -59,11 +59,16 @@ describe('shipment get fetch request function', () => {
 			}
 		))
 
-		const result = await getShipmentsRequest()
+		const result = await getShipmentsRequest('token')
 		expect(result).toEqual(payload)
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		expect(fetchMock).toHaveBeenCalledWith(
-			expect.stringContaining('/shipments')
+			expect.stringContaining('/shipments'),
+			expect.objectContaining({
+				headers:{
+					'Authorization':'Bearer token'
+				}
+			})
 		)
 	})
 
@@ -135,10 +140,15 @@ describe('shipment get fetch request function', () => {
 				}
 			}
 		))
-		const result = await getShipmentsRequest('pharmacy-2')
+		const result = await getShipmentsRequest('token', 'pharmacy-2')
 		expect(result).toEqual(payload)
 		expect(fetchMock).toHaveBeenCalledWith(
 			expect.stringContaining('destination=pharmacy-2'),
+			expect.objectContaining({
+				headers:{
+					'Authorization': 'Bearer token'
+				}
+			})
 		)
 	})
 })

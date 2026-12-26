@@ -126,7 +126,7 @@ export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
 					View details
 				</Button>
 				{shipment.state == 'created'
-				&& (canUpdate && mainRole !== 'receiver')
+				&& (canUpdate && mainRole === 'dispatcher')
 				&& <Button OnClick={()=> setId(shipment.id)}>
 					Dispatch
 				</Button>}

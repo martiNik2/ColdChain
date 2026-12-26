@@ -2,14 +2,18 @@ import type { Shipment } from "../types/domain-types"
 import type { CreateShipmentDTO, UpdateShipmentDTO } from "../types/dtos"
 import { API_URL } from "../utils/api-url"
 
-export const getShipmentsRequest = async (destination?: string): Promise<Shipment[]> => {
+export const getShipmentsRequest = async (token?: string, destination?: string): Promise<Shipment[]> => {
 	const url = new URL(`${API_URL}/shipments`)
 
 	if (destination!== undefined && destination.trim() !== ''){
 		url.searchParams.set('destination',destination)
 	}
 
-	const response = await fetch(url.toString())
+	const response = await fetch(url.toString(), {
+		headers:{
+			'Authorization': `Bearer ${token}`
+		}
+	})
 
 	if (!response.ok) {
 		throw new Error('Failed to fetch shipments')
@@ -19,12 +23,13 @@ export const getShipmentsRequest = async (destination?: string): Promise<Shipmen
 }
 
 
-export const createShipmentsRequest = async (shipment: CreateShipmentDTO) => {
+export const createShipmentsRequest = async (shipment: CreateShipmentDTO, token?: string) => {
 	const response = await fetch(
 		`${API_URL}/shipments`,
 		{
 			headers: {
-				'Content-Type':'application/json'
+				'Content-Type':'application/json',
+				'Authorization': `Bearer ${token}`
 			},
 			method: 'POST',
 			body: JSON.stringify(shipment)
@@ -44,12 +49,13 @@ export const createShipmentsRequest = async (shipment: CreateShipmentDTO) => {
 	}
 }
 
-export const updateShipmentsRequest = async (shipment: UpdateShipmentDTO) => {
+export const updateShipmentsRequest = async (shipment: UpdateShipmentDTO, token?: string) => {
 	const response = await fetch(
 		`${API_URL}/shipments`,
 		{
 			headers: {
-				'Content-Type':'application/json'
+				'Content-Type':'application/json',
+				'Authorization': `Bearer ${token}`
 			},
 			method: 'PUT',
 			body: JSON.stringify(shipment)

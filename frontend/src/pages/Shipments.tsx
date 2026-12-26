@@ -34,7 +34,7 @@ export default function ShipmentsPage(){
 
 	const { isLoading, error, data: shipments} = useQuery({
 		queryKey: ['shipments', shipmentFilter],
-		queryFn: () => getShipmentsRequest(shipmentFilter),
+		queryFn: () => getShipmentsRequest(auth.user?.access_token, shipmentFilter),
 		enabled: auth.isAuthenticated && canView
 	})
 
