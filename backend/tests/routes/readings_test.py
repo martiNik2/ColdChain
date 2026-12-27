@@ -130,11 +130,12 @@ async def test_post_valid_reading_integration(client, setup_db):
 
 	assert res.status_code == 201
 	body = res.json()
-	assert body == {
-		"status": "accepted",
-		"reading": 6.8
+	assert body["status"] == "accepted"
+	assert body["reading"] == {
+		"shipment_id": str(setup_db[1].id),
+    	"time": now.strftime("%Y-%m-%dT%H:%M:%S.%fZ"),
+    	"temperature": 6.8,
 	}
-
 
 
 @pytest.mark.integration
