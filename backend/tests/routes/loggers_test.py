@@ -126,15 +126,9 @@ async def test_get_logger_by_id_integration(client):
 	if not loggers:
 		raise RuntimeError('could not fetch records from database')
 
-	app.dependency_overrides[get_auth_context] = lambda : AuthContext(
-		user_id='2',
-		role='dispatcher',
-		site='central-store'
-	)
 	try:
 		res = await client.get(
-			f'/loggers/{loggers[0].id}',
-			headers={'Authorization':'Bearer token'}
+			f'/loggers/{loggers[0].id}'
 		)
 
 		body = res.json()
@@ -142,7 +136,6 @@ async def test_get_logger_by_id_integration(client):
 		assert body["calibration_date"] == now
 
 	finally:
-		app.dependency_overrides.pop(get_auth_context, None)
 		async with get_transaction() as tr:
 			await query_db(
 				tr,

@@ -15,7 +15,7 @@ import { hasPermission } from "@/utils/auth-utils";
 export default function CreateShipmentPage(){
 	const auth = useAuth()
 	const navigate = useNavigate()
-	const createShipment = useCreateShipmentMutation()
+	const createShipment = useCreateShipmentMutation(auth.user?.access_token)
 	const { mainRole } = useProfileInfo()
 	const canCreate = hasPermission({role: mainRole}, "create:shipments")
 	const { isLoading, error, data: loggers } = useQuery({

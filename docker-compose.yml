@@ -64,9 +64,29 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     expose:
       - 8000
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
     depends_on:
       postgresql:
         condition: service_healthy
 
+  logger_simulator:
+    build:
+      context: .
+      dockerfile: logger_simulator/Dockerfile
+    container_name: logger_simulator
+    depends_on:
+      fastapi:
+        condition: service_healthy
+    environment:
+      LOGGER_API_KEY: ${LOGGER_API_KEY}
+      API_BASE_URL: ${API_BASE_URL}
+    command: python3 -u device_simulator.py
+    
 volumes:
   postgres_data:
