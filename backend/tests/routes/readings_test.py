@@ -98,7 +98,7 @@ async def test_post_reading_not_intransit_integration(client, setup_db):
 
 	res = await client.post(
 		'/readings',
-		json=create_reading
+		json=create_reading.model_dump(mode='json')
 	)
 
 	assert res.status_code == 409
@@ -118,7 +118,7 @@ async def test_post_valid_reading_integration(client, setup_db):
 			logger_id= setup_db[0].id,
 			time = now,
 			temperature = 6.8
-		)
+		).model_dump(mode='json')
 	)
 
 	assert res.status_code == 201
@@ -142,14 +142,14 @@ async def test_post_duplicate_reading_integration(client, setup_db):
 
 	res = await client.post(
 		f'/shipments/{setup_db[1].id}/readings',
-		json=payload
+		json=payload.model_dump(mode='json')
 	)
 
 	assert res.status_code == 201
 
 	dup_reading = await client.post(
 		f'/shipments/{setup_db[1].id}/readings',
-		json=payload
+		json=payload.model_dump(mode='json')
 	)
 
 	assert dup_reading.status_code == 200
@@ -168,7 +168,7 @@ async def test_post_invalid_logger_id_integration(client, setup_db):
 
 	res = await client.post(
 		f'/shipments/{setup_db[1].id}/readings',
-		json=payload
+		json=payload.model_dump(mode='json')
 	)
 
 	assert res.status_code == 422
