@@ -54,5 +54,8 @@ export type Shipment = {
 	state: ShipmentState,
 	excursion: boolean,
 	arrival_temperature?: number,
-	release_actor_id?: string
+	release_actor_id?: string,
+	last_reading: IsoTimestampString,
+	no_readings_alert_triggered: boolean,
+	late_alert_triggered: boolean
 }

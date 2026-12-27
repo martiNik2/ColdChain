@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS shipments(
 	excursion BOOLEAN NOT NULL DEFAULT false,
 	arrival_temperature REAL,
 	release_actor_id UUID,
+	last_reading TIMESTAMPTZ,
+	no_readings_alert_triggered BOOLEAN NOT NULL DEFAULT false,
+	late_alert_triggered BOOLEAN NOT NULL DEFAULT false,
 	CONSTRAINT logger_id_fk FOREIGN KEY (logger_id) REFERENCES loggers(id)
 );
 
