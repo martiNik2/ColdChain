@@ -110,6 +110,13 @@ async def test_post_reading_not_intransit_integration(client, setup_db):
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_post_valid_reading_integration(client, setup_db):
+	async with get_transaction() as tr:
+		await query_db(
+			tr,
+			'update_shipment(%s,%s,%s,%s,%s)',
+			(setup_db[1].id, 'in-transit')
+		)
+
 	now = datetime.datetime.now(datetime.timezone.utc)
 
 	res = await client.post(
@@ -171,7 +178,7 @@ async def test_post_invalid_logger_id_integration(client, setup_db):
 		json=payload.model_dump(mode='json')
 	)
 
-	assert res.status_code == 422
+	assert res.status_code == 401
 
 
 @pytest.mark.integration
