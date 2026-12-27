@@ -55,7 +55,7 @@ export type Shipment = {
 	excursion: boolean,
 	arrival_temperature?: number,
 	release_actor_id?: string,
-	last_reading: IsoTimestampString,
+	last_reading: IsoTimestampString | undefined,
 	no_readings_alert_triggered: boolean,
 	late_alert_triggered: boolean
 }

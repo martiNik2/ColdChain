@@ -36,7 +36,7 @@ class Shipment(BaseModel):
 	excursion: bool = False 
 	arrival_temperature: float | None = None
 	release_actor_id: uuid.UUID | None = None
-	last_reading: AwareDatetime
+	last_reading: AwareDatetime | None = None
 	no_readings_alert_triggered: bool
 	late_alert_triggered: bool
 	
