@@ -114,7 +114,7 @@ async def test_post_valid_reading_integration(client, setup_db):
 		await query_db(
 			tr,
 			'update_shipment(%s,%s,%s,%s,%s)',
-			(setup_db[1].id, 'in-transit')
+			(setup_db[1].id, 'in-transit', None, None, None)
 		)
 
 	now = datetime.datetime.now(datetime.timezone.utc)
