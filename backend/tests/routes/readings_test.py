@@ -113,7 +113,7 @@ async def test_post_valid_reading_integration(client, setup_db):
 	now = datetime.datetime.now(datetime.timezone.utc)
 
 	res = await client.post(
-		f'/shipments/{setup_db[1].id}/readings',
+		'/readings',
 		json=CreateReadingDTO(
 			logger_id= setup_db[0].id,
 			time = now,
@@ -141,14 +141,14 @@ async def test_post_duplicate_reading_integration(client, setup_db):
 	)
 
 	res = await client.post(
-		f'/shipments/{setup_db[1].id}/readings',
+		'/readings',
 		json=payload.model_dump(mode='json')
 	)
 
 	assert res.status_code == 201
 
 	dup_reading = await client.post(
-		f'/shipments/{setup_db[1].id}/readings',
+		'/readings',
 		json=payload.model_dump(mode='json')
 	)
 
@@ -167,7 +167,7 @@ async def test_post_invalid_logger_id_integration(client, setup_db):
 	)
 
 	res = await client.post(
-		f'/shipments/{setup_db[1].id}/readings',
+		'/readings',
 		json=payload.model_dump(mode='json')
 	)
 
