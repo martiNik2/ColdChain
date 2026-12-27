@@ -43,3 +43,82 @@ BEGIN
 	RETURNING *;
 END;
 $$;
+
+CREATE OR REPLACE FUNCTION check_shipments_late()
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+DECLARE
+	v_shipment RECORD;
+BEGIN
+	FOR v_shipment IN 
+		UPDATE shipments
+		SET late_alert_triggered = true
+		WHERE 
+			state = 'in-transit'
+			AND (NOW() - expected_arrival) > INTERVAL '2 hours'
+			AND late_alert_triggered = false
+		RETURNING id, origin, destination
+	LOOP
+		PERFORM create_alert(
+			'Shipment late',
+			format(
+				'Shipment with id %s is late by 2 hours, headed to %s.',
+				v_shipment.id,
+				v_shipment.destination
+			),
+			v_shipment.origin
+		);
+		PERFORM create_alert(
+			'Shipment late',
+			format(
+				'Shipment with id %s is late by 2 hours, headed to %s.',
+				v_shipment.id,
+				v_shipment.destination
+			),
+			v_shipment.destination
+		);
+	END LOOP;
+END;
+$$;
+
+
+CREATE OR REPLACE FUNCTION check_shipments_no_readings()
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+DECLARE
+	v_shipment RECORD;
+BEGIN
+	FOR v_shipment IN 
+		UPDATE shipments
+		SET no_readings_alert_triggered = true
+		WHERE 
+			state = 'in-transit'
+			AND (NOW() - last_reading) > INTERVAL '2 hours'
+			AND no_readings_alert_triggered = false
+		RETURNING id, origin, destination, last_reading
+	LOOP
+		PERFORM create_alert(
+			'Shipment signal lost',
+			format(
+				'Shipment with id %s has not sent a reading in 2 hours with last reading at %s, headed to %s',
+				v_shipment.id,
+				v_shipment.last_reading,
+				v_shipment.destination
+			),
+			v_shipment.origin
+		);
+		PERFORM create_alert(
+			'Shipment signal lost',
+			format(
+				'Shipment with id %s has not sent a reading in 2 hours with last reading at %s, headed to %s',
+				v_shipment.id,
+				v_shipment.last_reading,
+				v_shipment.destination
+			),
+			v_shipment.destination
+		);
+	END LOOP;
+END;
+$$;
