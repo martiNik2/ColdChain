@@ -20,7 +20,7 @@ export default function ShipmentsPage(){
 	const nav = useNavigate()
 	const { site, mainRole } = useProfileInfo()
 	const canView = hasPermission({role: mainRole}, "view:shipments")
-	const shipmentMutation = useUpdateShipmentMutation()
+	const shipmentMutation = useUpdateShipmentMutation(auth.user?.access_token)
 	const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null)
 	const [dialogOpen, setDialogOpen] = useState(false)
 	const [stateFilter, setStateFilter] = useState<string | undefined>(undefined)
