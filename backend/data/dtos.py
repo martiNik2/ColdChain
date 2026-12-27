@@ -32,3 +32,8 @@ class CreateAlertDTO(BaseModel):
 	title: str
 	body: str
 	target_site: str
+
+class CreateReadingDTO(BaseModel):
+	logger_id: uuid.UUID
+	time: AwareDatetime
+	temperature: float

@@ -21,8 +21,8 @@ export default function LoggersPage() {
 	const auth = useAuth()
 	const {mainRole} = useProfileInfo()
 	const canView = hasPermission({ role:mainRole }, "view:loggers")
-	const updateLoggerMutation = useUpdateLoggerMutation()
-	const createLoggerMutation = useCreateLoggerMutation()
+	const updateLoggerMutation = useUpdateLoggerMutation(auth.user?.access_token)
+	const createLoggerMutation = useCreateLoggerMutation(auth.user?.access_token)
 	const canCreate = hasPermission({ role:mainRole }, "create:loggers")
 
 	const {isLoading, data: loggers, error} = useQuery({

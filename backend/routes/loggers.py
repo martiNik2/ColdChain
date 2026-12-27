@@ -24,7 +24,7 @@ async def get_loggers(auth : AuthContext = Depends(require_role('admin','dispatc
 		return loggers
 
 @loggers_router.get('/loggers/{id}', response_model=Logger)
-async def get_logger(id:uuid.UUID, auth : AuthContext = Depends(require_role('admin','dispatcher','quality_officer'))):
+async def get_logger(id:uuid.UUID):
 	async with d.get_transaction() as tr:
 		logger=await d.query_db(
 			tr,

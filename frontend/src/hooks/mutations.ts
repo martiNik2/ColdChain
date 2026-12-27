@@ -4,13 +4,13 @@ import { createLoggerRequest, updateLoggerRequest } from "../queries/logger-quer
 import { createShipmentsRequest, updateShipmentsRequest } from "../queries/shipment-queries"
 import { useAlert } from "./useAlert"
 
-export const useUpdateLoggerMutation = () => {
+export const useUpdateLoggerMutation = (token?: string) => {
 	const queryClient = useQueryClient()
 	const setAlert = useAlert.getState().setAlert
 
 	return useMutation({
 		mutationFn: (logger: UpdateLoggerDTO) =>
-			updateLoggerRequest(logger),
+			updateLoggerRequest(logger, token),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['loggers'] })
 			setAlert({
@@ -27,13 +27,13 @@ export const useUpdateLoggerMutation = () => {
 	})
 }
 
-export const useCreateLoggerMutation = () => {
+export const useCreateLoggerMutation = (token?: string) => {
 	const queryClient = useQueryClient()
 	const setAlert = useAlert.getState().setAlert
 
 	return useMutation({
 		mutationFn: ({ calibration_date } : { calibration_date: string }) => 
-			createLoggerRequest(calibration_date),
+			createLoggerRequest(calibration_date, token),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['loggers'] })
 			setAlert({
@@ -50,12 +50,12 @@ export const useCreateLoggerMutation = () => {
 	})
 }
 
-export const useCreateShipmentMutation = () => {
+export const useCreateShipmentMutation = (token?: string) => {
 	const queryClient = useQueryClient()
 	const setAlert = useAlert.getState().setAlert
 
 	return useMutation({
-		mutationFn: (shipment: CreateShipmentDTO) => createShipmentsRequest(shipment),
+		mutationFn: (shipment: CreateShipmentDTO) => createShipmentsRequest(shipment, token),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey:['shipments'] })
 			setAlert({
@@ -72,12 +72,12 @@ export const useCreateShipmentMutation = () => {
 	})
 }
 
-export const useUpdateShipmentMutation = () => {
+export const useUpdateShipmentMutation = (token?: string) => {
 	const queryClient = useQueryClient()
 	const setAlert = useAlert.getState().setAlert
 
 	return useMutation({
-		mutationFn: (shipment: UpdateShipmentDTO) => updateShipmentsRequest(shipment),
+		mutationFn: (shipment: UpdateShipmentDTO) => updateShipmentsRequest(shipment, token),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['shipments'] })
 			setAlert({
