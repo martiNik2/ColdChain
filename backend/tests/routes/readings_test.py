@@ -26,7 +26,7 @@ async def setup_db():
 		shipment = await query_db(
 			tr,
 			'SELECT * FROM create_shipment(%s,%s,%s,%s,%s,%s,%s)',
-			('pfizer','lot2',200,'central-store','pharmacy-2',logger[0].id,datetime.datetime.now().isoformat()),
+			('pfizer','lot2',200,'central-store','pharmacy-2',logger[0].id,datetime.datetime.now(datetime.timezone.utc).isoformat()),
 			Shipment
 		)
 
@@ -89,7 +89,7 @@ async def test_get_no_readings_integration(client, setup_db):
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_post_reading_not_intransit_integration(client, setup_db):
-	now = datetime.datetime.now()
+	now = datetime.datetime.now(datetime.timezone.utc)
 	create_reading = CreateReadingDTO(
 		logger_id=setup_db[0].id,
 		time = now,
@@ -110,7 +110,7 @@ async def test_post_reading_not_intransit_integration(client, setup_db):
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_post_valid_reading_integration(client, setup_db):
-	now = datetime.datetime.now()
+	now = datetime.datetime.now(datetime.timezone.utc)
 
 	res = await client.post(
 		f'/shipments/{setup_db[1].id}/readings',
@@ -133,7 +133,7 @@ async def test_post_valid_reading_integration(client, setup_db):
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_post_duplicate_reading_integration(client, setup_db):
-	now = datetime.datetime.now()
+	now = datetime.datetime.now(datetime.timezone.utc)
 	payload= CreateReadingDTO(
 		logger_id=setup_db[0].id,
 		time=now,
@@ -158,8 +158,8 @@ async def test_post_duplicate_reading_integration(client, setup_db):
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_post_invalid_logger_id_integration(client, setup_db):
-	now = datetime.datetime.now()
-	random_id = uuid.UUID()
+	now = datetime.datetime.now(datetime.timezone.utc)
+	random_id = uuid.uuid4()
 	payload = CreateReadingDTO(
 		logger_id= random_id,
 		time=now,
@@ -194,7 +194,7 @@ async def test_get_readings_integration(client, setup_db):
 		assert res.status_code == 200
 
 		body = res.json()
-		assert isinstance(body, list)
+		assert isinstance(body, list) and len(body) >= 1
 		reading = Reading.model_validate(body[0])
 		assert reading.shipment_id == setup_db[1].id
 
