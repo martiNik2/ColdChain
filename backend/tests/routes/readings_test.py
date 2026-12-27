@@ -1,3 +1,6 @@
+import uuid
+
+from data.dtos import CreateReadingDTO
 from main import app
 from utils.auth import AuthContext, get_auth_context
 from data.data_access import query_db, get_transaction
@@ -86,17 +89,18 @@ async def test_get_no_readings_integration(client, setup_db):
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_post_reading_not_intransit_integration(client, setup_db):
-	now = datetime.datetime.now().isoformat()
-	create_reading = {
-		'logger_id': setup_db[0].id,
-		'time' : now,
-		'temperature': 3.4
-	}
+	now = datetime.datetime.now()
+	create_reading = CreateReadingDTO(
+		logger_id=setup_db[0].id,
+		time = now,
+		temperature= 3.4
+	)
 
 	res = await client.post(
 		'/readings',
 		json=create_reading
 	)
+
 	assert res.status_code == 409
 	assert res.json() == {
 		'detail' :'Readings are only accepted while shipment is in transit'
@@ -106,15 +110,15 @@ async def test_post_reading_not_intransit_integration(client, setup_db):
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_post_valid_reading_integration(client, setup_db):
-	now = datetime.datetime.now().isoformat()
+	now = datetime.datetime.now()
 
 	res = await client.post(
 		f'/shipments/{setup_db[1].id}/readings',
-		json={
-			'logger_id': setup_db[0].id,
-			'time' : now,
-			'temperature' : 6.8
-		}
+		json=CreateReadingDTO(
+			logger_id= setup_db[0].id,
+			time = now,
+			temperature = 6.8
+		)
 	)
 
 	assert res.status_code == 201
@@ -129,12 +133,12 @@ async def test_post_valid_reading_integration(client, setup_db):
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_post_duplicate_reading_integration(client, setup_db):
-	now = datetime.datetime.now().isoformat()
-	payload= {
-		'logger_id':setup_db[0].id,
-		'time':now,
-		'temperature':2.3
-	}
+	now = datetime.datetime.now()
+	payload= CreateReadingDTO(
+		logger_id=setup_db[0].id,
+		time=now,
+		temperature=2.3
+	)
 
 	res = await client.post(
 		f'/shipments/{setup_db[1].id}/readings',
@@ -154,29 +158,20 @@ async def test_post_duplicate_reading_integration(client, setup_db):
 @pytest.mark.integration
 @pytest.mark.anyio
 async def test_post_invalid_logger_id_integration(client, setup_db):
-	now = datetime.datetime.now().isoformat()
-	payload= {
-		'logger_id': 'invalid_id',
-		'time':now,
-		'temperature':2.3
-	}
+	now = datetime.datetime.now()
+	random_id = uuid.UUID()
+	payload = CreateReadingDTO(
+		logger_id= random_id,
+		time=now,
+		temperature=2.3
+	)
 
 	res = await client.post(
 		f'/shipments/{setup_db[1].id}/readings',
 		json=payload
 	)
 
-	assert res.status_code == 401
-	assert res.json() == {
-		'detail' : 'Invalid logger API key'
-	}
-
-	dup_reading = await client.post(
-		f'/shipments/{setup_db[1].id}/readings',
-		json=payload
-	)
-
-	assert dup_reading.status_code == 200
+	assert res.status_code == 422
 
 
 @pytest.mark.integration

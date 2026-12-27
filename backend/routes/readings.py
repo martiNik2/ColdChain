@@ -4,6 +4,7 @@ from utils.auth import AuthContext, require_role
 from data.dtos import CreateReadingDTO
 from data.data_access import get_transaction, query_db
 from data.models import Logger, Reading, Shipment
+from fastapi.encoders import jsonable_encoder
 
 readings_router = APIRouter(tags=["Readings"])
 
@@ -58,9 +59,9 @@ async def post_reading(
 
 	if not inserted:
 		response.status_code = status.HTTP_200_OK
-		return {"status": "ignored", "detail": "Duplicate reading"}
+		return jsonable_encoder({"status": "ignored", "detail": "Duplicate reading"})
 
-	return {"status": "accepted", "reading": inserted[0]}
+	return jsonable_encoder({"status": "accepted", "reading": inserted[0]})
 
 
 @readings_router.get("/shipments/{shipment_id}/readings")
@@ -76,9 +77,4 @@ async def get_shipment_readings(
 			Reading,
 		)
 
-		if not readings:
-			raise HTTPException(
-				status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-				detail='failed to read records from database'
-			)
 	return readings
