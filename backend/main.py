@@ -19,4 +19,5 @@ if (os.getenv('FASTAPI_ENV','development') == 'development'):
 	)
 
 app.include_router(l.loggers_router)
+app.include_router(r.readings_router)
 app.include_router(s.shipments_router)
