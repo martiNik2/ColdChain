@@ -42,7 +42,7 @@ describe('create shipment mutation', ()=>{
 	it('forwards payload and invalidates shipments on success',async () => {
 		vi.mocked(createShipmentsRequest).mockResolvedValue(undefined)
 
-		const { result } = renderHook(() => useCreateShipmentMutation(), {
+		const { result } = renderHook(() => useCreateShipmentMutation('token'), {
 			wrapper: createWrapper(queryClient)
 		})
 
@@ -58,14 +58,14 @@ describe('create shipment mutation', ()=>{
 		result.current.mutate(dto)
 
 		await waitFor(() => expect(result.current.isSuccess).toBe(true))
-		expect(createShipmentsRequest).toHaveBeenCalledWith(dto)
+		expect(createShipmentsRequest).toHaveBeenCalledWith(dto, 'token')
 		expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['shipments'] })
 	})
 
 	it('detects failures in the function and acts acordingly',async () => {
 		vi.mocked(createShipmentsRequest).mockRejectedValue(new Error('Shipment creation failed. Check the inputs then try again'))
 
-		const { result } = renderHook(() => useCreateShipmentMutation(), {
+		const { result } = renderHook(() => useCreateShipmentMutation('token'), {
 			wrapper: createWrapper(queryClient)
 		})
 
@@ -80,7 +80,7 @@ describe('create shipment mutation', ()=>{
 		result.current.mutate(dto)
 
 		await waitFor(() => expect(result.current.isError).toBe(true))
-		expect(createShipmentsRequest).toHaveBeenCalledWith(dto)
+		expect(createShipmentsRequest).toHaveBeenCalledWith(dto, 'token')
 		expect(invalidateSpy).not.toHaveBeenCalled()
 	})
 })
@@ -104,7 +104,7 @@ describe('update shipment mutation', ()=>{
 	it('forwards payload and invalidates shipments on success', async () => {
 		vi.mocked(updateShipmentsRequest).mockResolvedValue(undefined)
 
-		const { result } = renderHook(() => useUpdateShipmentMutation(), {
+		const { result } = renderHook(() => useUpdateShipmentMutation('token'), {
 			wrapper: createWrapper(queryClient)
 		})
 
@@ -115,14 +115,14 @@ describe('update shipment mutation', ()=>{
 		result.current.mutate(dto)
 
 		await waitFor(() => expect(result.current.isSuccess).toBe(true))
-		expect(updateShipmentsRequest).toHaveBeenCalledWith(dto)
+		expect(updateShipmentsRequest).toHaveBeenCalledWith(dto, 'token')
 		expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['shipments'] })
 	})
 
 	it('detects failures in the function and acts acordingly',async () => {
 		vi.mocked(updateShipmentsRequest).mockRejectedValue(new Error('Failed to update shipment. Check the inputs then try again'))
 
-		const { result } = renderHook(() => useUpdateShipmentMutation(), {
+		const { result } = renderHook(() => useUpdateShipmentMutation('token'), {
 			wrapper: createWrapper(queryClient)
 		})
 
@@ -132,7 +132,7 @@ describe('update shipment mutation', ()=>{
 		result.current.mutate(dto)
 
 		await waitFor(() => expect(result.current.isError).toBe(true))
-		expect(updateShipmentsRequest).toHaveBeenCalledWith(dto)
+		expect(updateShipmentsRequest).toHaveBeenCalledWith(dto, 'token')
 		expect(invalidateSpy).not.toHaveBeenCalled()
 	})
 })
@@ -156,7 +156,7 @@ describe('create logger mutation', ()=>{
 	it('forwards payload and invalidates loggers on success',async () => {
 		vi.mocked(createLoggerRequest).mockResolvedValue(undefined)
 
-		const { result } = renderHook(() => useCreateLoggerMutation(), {
+		const { result } = renderHook(() => useCreateLoggerMutation('token'), {
 			wrapper: createWrapper(queryClient)
 		})
 
@@ -164,14 +164,14 @@ describe('create logger mutation', ()=>{
 		result.current.mutate({ calibration_date })
 
 		await waitFor(() => expect(result.current.isSuccess).toBe(true))
-		expect(createLoggerRequest).toHaveBeenCalledWith(calibration_date)
+		expect(createLoggerRequest).toHaveBeenCalledWith(calibration_date, 'token')
 		expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['loggers'] })
 	})
 
 	it('detects failures in the function and acts acordingly',async () => {
 		vi.mocked(createLoggerRequest).mockRejectedValue(new Error('The calibration date must be within a year'))
 
-		const { result } = renderHook(() => useCreateLoggerMutation(), {
+		const { result } = renderHook(() => useCreateLoggerMutation('token'), {
 			wrapper: createWrapper(queryClient)
 		})
 
@@ -179,7 +179,7 @@ describe('create logger mutation', ()=>{
 		result.current.mutate({calibration_date})
 
 		await waitFor(() => expect(result.current.isError).toBe(true))
-		expect(createLoggerRequest).toHaveBeenCalledWith(calibration_date)
+		expect(createLoggerRequest).toHaveBeenCalledWith(calibration_date, 'token')
 		expect(invalidateSpy).not.toHaveBeenCalled()
 	})
 })
@@ -203,7 +203,7 @@ describe('update logger mutation', ()=>{
 	it('forwards payload and invalidates loggers on success',async () => {
 		vi.mocked(updateLoggerRequest).mockResolvedValue(undefined)
 
-		const { result } = renderHook(() => useUpdateLoggerMutation(), {
+		const { result } = renderHook(() => useUpdateLoggerMutation('token'), {
 			wrapper: createWrapper(queryClient)
 		})
 
@@ -214,14 +214,14 @@ describe('update logger mutation', ()=>{
 		result.current.mutate(dto)
 
 		await waitFor(() => expect(result.current.isSuccess).toBe(true))
-		expect(updateLoggerRequest).toHaveBeenCalledWith(dto)
+		expect(updateLoggerRequest).toHaveBeenCalledWith(dto, 'token')
 		expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['loggers'] })
 	})
 
 	it('detects failures in the function and acts acordingly',async () => {
 		vi.mocked(updateLoggerRequest).mockRejectedValue(new Error('The calibration date must be within a year'))
 
-		const { result } = renderHook(() => useUpdateLoggerMutation(), {
+		const { result } = renderHook(() => useUpdateLoggerMutation('token'), {
 			wrapper: createWrapper(queryClient)
 		})
 
@@ -232,7 +232,7 @@ describe('update logger mutation', ()=>{
 		result.current.mutate(dto)
 
 		await waitFor(() => expect(result.current.isError).toBe(true))
-		expect(updateLoggerRequest).toHaveBeenCalledWith(dto)
+		expect(updateLoggerRequest).toHaveBeenCalledWith(dto, 'token')
 		expect(invalidateSpy).not.toHaveBeenCalled()
 	})
 })

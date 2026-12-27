@@ -27,3 +27,8 @@ class UpdateShipmentDTO(BaseModel):
 	excursion: bool | None = None
 	arrival_temperature: float | None = None
 	release_actor_id: uuid.UUID | None = None
+
+class CreateReadingDTO(BaseModel):
+	logger_id: uuid.UUID
+	time: AwareDatetime
+	temperature: float
