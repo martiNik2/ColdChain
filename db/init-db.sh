@@ -9,11 +9,11 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
 	GRANT ALL PRIVILEGES ON DATABASE kc_auth TO "${KC_DB_USERNAME}";
 EOSQL
 
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f ""$SCRIPT_DIR"/schema/tables.sql";
-for sql_file in "$SCRIPT_DIR"/db_functions/*.sql; do
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f "$SCRIPT_DIR/init/sql/tables.sql";
+for sql_file in "$SCRIPT_DIR"/init/sql/*functions.sql; do
 	psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f "$sql_file";
 done
-psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f ""$SCRIPT_DIR"/seed.sql";
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f "$SCRIPT_DIR/init/sql/seed.sql";
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL
 	REVOKE UPDATE, DELETE, TRUNCATE ON TABLE audit_entries FROM "$POSTGRES_USER";
@@ -22,3 +22,6 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
 	GRANT INSERT, SELECT ON TABLE readings TO "$POSTGRES_USER";
 EOSQL
 
+
+
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -c "CREATE EXTENSION pg_cron;";
