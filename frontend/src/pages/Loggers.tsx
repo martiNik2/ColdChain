@@ -108,7 +108,7 @@ export default function LoggersPage() {
 					/>
 				</div>
 		</Dialog>
-		<div className="p-4 space-y-8 md:space-y-0 md:grid md:grid-cols-3 md:gap-6">
+		<div className="p-6 space-y-8 md:space-y-0 md:grid md:grid-cols-3 md:gap-6">
 			<div className="flex flex-row justify-between items-center md:col-span-3">
 				<h1 className="text-3xl font-bold">
 					Loggers
