@@ -1,7 +1,6 @@
-from main import app
 from data.data_access import query_db, get_transaction
 import pytest
-from data.models import Alert, Shipment, Logger
+from data.models import Shipment, Logger
 import datetime
 
 
@@ -47,7 +46,7 @@ async def setup_transit():
 			await query_db(
 				tr,
 				'DELETE FROM alerts',
-				(shipment[0].id,)
+				()
 			)
 			await query_db(
 				tr,
