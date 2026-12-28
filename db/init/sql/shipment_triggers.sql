@@ -5,9 +5,9 @@ AS $$
 BEGIN
 	IF NEW.arrival_temperature IS NOT NULL THEN
 		IF NEW.arrival_temperature < 2 OR NEW.arrival_temperature > 8 THEN
-			NEW.state := 'quarantined'
+			NEW.state := 'quarantined';
 		ELSE
-			NEW.state := 'accepted'
+			NEW.state := 'accepted';
 		END IF;
 	END IF;	
 	RETURN NEW;
