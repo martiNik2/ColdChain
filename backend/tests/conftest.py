@@ -18,11 +18,8 @@ async def client():
 			yield ac
 
 
-@pytest.fixture(autouse=True, scope='module')
-async def setup_db(request):
-	if request.node.get_closest_marker("integration") is None:
-		return
-
+@pytest.fixture(scope='module')
+async def setup_db():
 	async with get_transaction() as tr:
 		logger = await query_db(
 			tr,
@@ -66,11 +63,8 @@ async def setup_db(request):
 			)
 
 
-@pytest.fixture(autouse=True, scope='module')
-async def setup_transit_late(request):
-	if request.node.get_closest_marker("integration") is None:
-		return
-
+@pytest.fixture(scope='module')
+async def setup_transit_late():
 	async with get_transaction() as tr:
 		logger = await query_db(
 			tr,
@@ -130,11 +124,8 @@ async def setup_transit_late(request):
 			)
 
 
-@pytest.fixture(autouse=True, scope='module')
-async def setup_transit_valid(request):
-	if request.node.get_closest_marker("integration") is None:
-		return
-
+@pytest.fixture(scope='module')
+async def setup_transit_valid():
 	async with get_transaction() as tr:
 		logger = await query_db(
 			tr,
