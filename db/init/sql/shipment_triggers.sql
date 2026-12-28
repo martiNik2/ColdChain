@@ -19,3 +19,30 @@ CREATE TRIGGER shipment_update_trigger
 BEFORE UPDATE OF arrival_temperature ON shipments
 FOR EACH ROW
 EXECUTE FUNCTION check_arrival_temperature();
+
+
+CREATE OR REPLACE FUNCTION send_alert_on_dispatch()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+	IF NEW.state = 'in-transit' THEN
+		PERFORM create_alert(
+			'Shipment dispatched',
+			format(
+				'Shipment with id %s has been dispatched to site %s and is now in-transit',
+				NEW.id,
+				NEW.destination
+			),
+			NEW.destination
+		);
+	END IF;	
+	RETURN NEW;
+END;
+$$;
+
+
+CREATE TRIGGER dispatch_alert_trigger
+AFTER UPDATE OF state ON shipments
+FOR EACH ROW
+EXECUTE FUNCTION send_alert_on_dispatch();
