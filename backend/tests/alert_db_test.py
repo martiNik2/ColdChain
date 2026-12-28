@@ -46,6 +46,11 @@ async def setup_transit():
 		async with get_transaction() as tr:
 			await query_db(
 				tr,
+				'DELETE FROM alerts',
+				(shipment[0].id,)
+			)
+			await query_db(
+				tr,
 				'DELETE FROM readings WHERE shipment_id = %s',
 				(shipment[0].id,)
 			)
@@ -123,6 +128,13 @@ async def test_late_shipment_duplicate_alert(client, setup_transit):
 		assert ob is not None
 
 		assert len(ob) == 2
+
+	async with get_transaction() as tr:
+		await query_db(
+			tr,
+			'DELETE FROM alerts',
+			()
+		)
 
 
 @pytest.mark.integration
