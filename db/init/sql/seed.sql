@@ -23,7 +23,7 @@ VALUES(
 	'pharmacy-2',
 	'cb89d6a3-31b6-44ac-9d24-a7e9bcb1d80f',
     NOW() + INTERVAL '3 hours'
-	)
+);
 
 SELECT NULL FROM create_shipment(
     'Comirnaty 30mcg/0.3mL',
