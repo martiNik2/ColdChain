@@ -35,5 +35,5 @@ async def test_excursion_arrival_temperature_integration(client, setup_transit_v
 	assert updated_shipment is not None
 
 	assert updated_shipment[0].id == setup_transit_valid[1].id
-	assert updated_shipment[0].state == 'quarantine'
+	assert updated_shipment[0].state == 'quarantined'
 	assert updated_shipment[0].arrival_temperature == 4.5
