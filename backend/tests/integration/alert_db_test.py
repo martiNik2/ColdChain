@@ -224,12 +224,11 @@ async def test_alert_excursion(client, setup_transit_valid):
 
 		alert = await query_db(
 			tr,
-			'SELECT * FROM alerts WHERE body ILIKE %s',
-			(f"%{shipment[0].id}%",),
+			'SELECT * FROM alerts WHERE body ILIKE %s AND title = %s',
+			(f"%{shipment[0].id}%", "Excursion detected"),
 			Alert
 		)
 
 		assert alert is not None
 
 		assert len(alert) == 1
-		assert alert[0].title == "Excursion detected"

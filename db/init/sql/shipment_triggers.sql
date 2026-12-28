@@ -45,4 +45,5 @@ $$;
 CREATE TRIGGER dispatch_alert_trigger
 AFTER UPDATE OF state ON shipments
 FOR EACH ROW
+WHEN (NEW.state = 'in-transit' AND OLD.state IS DISTINCT FROM 'in-transit')
 EXECUTE FUNCTION send_alert_on_dispatch();
