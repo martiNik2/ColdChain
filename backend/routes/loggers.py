@@ -101,7 +101,7 @@ async def update_logger(logger: UpdateLoggerDTO, auth: AuthContext = Depends(req
 
 
 @loggers_router.post('/loggers/confirm_arrival')
-async def confirm_arrival(logger_id: Annotated[uuid.UUID, Body()]):
+async def confirm_arrival(logger_id: uuid.UUID = Body(embed=True)):
 	async with get_transaction() as tr:
 		shipment = await query_db(
 			tr,
