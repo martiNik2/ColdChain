@@ -1,3 +1,5 @@
+INSERT INTO loggers(id, calibration_date)
+VALUES('cb89d6a3-31b6-44ac-9d24-a7e9bcb1d80f', '2026-11-28');
 SELECT NULL FROM create_logger('2026-12-12');
 SELECT NULL FROM create_logger('2026-10-21');
 SELECT NULL FROM create_logger('2026-09-30');
@@ -10,6 +12,18 @@ SELECT NULL FROM create_logger('2026-09-15');
 SELECT NULL FROM create_logger('2026-06-01');
 SELECT NULL FROM create_logger('2026-03-10');
 SELECT NULL FROM create_logger('2026-01-01');
+
+INSERT INTO shipments(id, product, lots, doses, origin, destination, logger_id, expected_arrival)
+VALUES(
+	'bd6157b1-6b14-4321-8fe5-23c4008b3646',
+	'Pfizer vacc',
+	'lot23, lot444',
+	200::SMALLINT,
+	'central-store',
+	'pharmacy-2',
+	'cb89d6a3-31b6-44ac-9d24-a7e9bcb1d80f',
+    NOW() + INTERVAL '3 hours'
+	)
 
 SELECT NULL FROM create_shipment(
     'Comirnaty 30mcg/0.3mL',

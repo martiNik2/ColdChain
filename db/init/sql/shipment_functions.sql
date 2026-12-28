@@ -35,7 +35,7 @@ BEGIN
 	RETURN QUERY
 	UPDATE shipments
 	SET 
-		state=s_state,
+		state=COALESCE(s_state, state),
 		excursion=COALESCE(s_excursion, excursion),
 		arrival_temperature=COALESCE(s_arrival_temperature, arrival_temperature),
 		release_actor_id=COALESCE(s_release_actor_id, release_actor_id)
