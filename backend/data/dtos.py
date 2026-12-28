@@ -28,6 +28,11 @@ class UpdateShipmentDTO(BaseModel):
 	arrival_temperature: float | None = None
 	release_actor_id: uuid.UUID | None = None
 
+class CreateAlertDTO(BaseModel):
+	title: str
+	body: str
+	target_site: str
+
 class CreateReadingDTO(BaseModel):
 	logger_id: uuid.UUID
 	time: AwareDatetime

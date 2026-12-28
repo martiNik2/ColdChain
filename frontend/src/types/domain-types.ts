@@ -5,6 +5,15 @@ export type ShipmentState = 'created' | 'in-transit'
 | 'delivered' | 'quarantined' | 'accepted' | 'discarded'
 
 
+export type Alert = {
+	id: string,
+	title: string,
+	body: string
+	target_site: string
+}
+
+
+
 export type User = {
 	id: string,
 	name: string,
@@ -45,5 +54,8 @@ export type Shipment = {
 	state: ShipmentState,
 	excursion: boolean,
 	arrival_temperature?: number,
-	release_actor_id?: string
+	release_actor_id?: string,
+	last_reading: IsoTimestampString | undefined,
+	no_readings_alert_triggered: boolean,
+	late_alert_triggered: boolean
 }
