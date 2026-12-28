@@ -67,7 +67,7 @@ async def test_late_shipment_alert(client, setup_transit):
 	async with get_transaction() as tr:
 		await query_db(
 			tr,
-			'PERFORM check_shipments_late()',
+			'SELECT check_shipments_late()',
 			()
 		)
 
@@ -99,7 +99,7 @@ async def test_late_shipment_duplicate_alert(client, setup_transit):
 	async with get_transaction() as tr:
 		await query_db(
 			tr,
-			'PERFORM check_shipments_late()',
+			'SELECT check_shipments_late()',
 			()
 		)
 
@@ -140,7 +140,7 @@ async def test_alert_no_shipment_readings(client, setup_transit):
 	async with get_transaction() as tr:
 		await query_db(
 			tr,
-			'PERFORM check_shipments_no_readings()',
+			'SELECT check_shipments_no_readings()',
 			()
 		)
 
@@ -172,7 +172,7 @@ async def test_alert_no_shipment_readings_duplicate(client, setup_transit):
 	async with get_transaction() as tr:
 		await query_db(
 			tr,
-			'PERFORM check_shipments_no_readings()',
+			'SELECT check_shipments_no_readings()',
 			()
 		)
 
