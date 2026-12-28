@@ -23,3 +23,9 @@ export type UpdateLoggerDTO = {
 	id: string
 	calibration_date: CalendarDateString
 }
+
+export type CreateAlertDTO = {
+	title: string
+	body: string
+	target_site: string
+}

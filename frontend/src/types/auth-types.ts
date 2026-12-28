@@ -18,11 +18,13 @@ export const ROLES = {
 		"view:shipments",
 		"update:shipments",
 		"view:readings",
+		"view:alerts"
 	],
 	receiver: [
 		"view:shipments",
 		"update:shipments",
-		"view:readings"
+		"view:readings",
+		"view:alerts"
 	],
 	dispatcher: [
 		"create:shipments",
@@ -30,5 +32,6 @@ export const ROLES = {
 		"update:shipments",
 		"view:readings",
 		"view:loggers",
+		"view:alerts"
 	]
 } as const

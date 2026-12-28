@@ -5,6 +5,12 @@ import uuid # using uuid v4, NOT v7
 
 ShipmentState = Literal['created','in-transit','delivered','quarantined','accepted','discarded']
 
+class Alert(BaseModel):
+	id: uuid.UUID
+	title: str
+	body: str
+	target_site: str
+
 class Logger(BaseModel):
 	id: uuid.UUID
 	calibration_date: datetime.date
@@ -30,6 +36,9 @@ class Shipment(BaseModel):
 	excursion: bool = False 
 	arrival_temperature: float | None = None
 	release_actor_id: uuid.UUID | None = None
+	last_reading: AwareDatetime | None = None
+	no_readings_alert_triggered: bool
+	late_alert_triggered: bool
 	
 class Reading(BaseModel):
 	shipment_id: uuid.UUID
