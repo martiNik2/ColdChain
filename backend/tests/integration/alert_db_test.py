@@ -22,13 +22,17 @@ async def test_dispatch_alert(client, setup_transit_late):
 		assert shipment[0].state == 'in-transit'
 
 	async with get_transaction() as tr:
-		query = await tr.execute("SELECT * FROM alerts WHERE body ILIKE %s",(f"%{shipment[0].id}%",))
-		ob = await query.fetchall()
+		alert = await query_db(
+			tr,
+			"SELECT * FROM alerts WHERE body ILIKE %s",
+			(f"%{shipment[0].id}%",),
+			Alert
+		)
 
-		assert ob is not None
+		assert alert is not None
 
-		assert len(ob) == 1
-		assert ob[0]["title"] == "Shipment dispatched"
+		assert len(alert) == 1
+		assert alert[0].title == "Shipment dispatched"
 
 	async with get_transaction() as tr:
 		await query_db(
