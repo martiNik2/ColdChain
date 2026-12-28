@@ -5,6 +5,37 @@ from data.models import Alert, Shipment, Logger
 import datetime
 
 
+@pytest.mark.integration
+@pytest.mark.anyio
+async def test_dispatch_alert(client, setup_transit_late):
+	async with get_transaction() as tr:
+		shipment = await query_db(
+			tr,
+			'SELECT * FROM shipments WHERE id = %s',
+			(setup_transit_late[1].id,),
+			Shipment
+		)
+
+		assert shipment is not None
+		assert len(shipment) == 1
+
+		assert shipment[0].state == 'in-transit'
+
+	async with get_transaction() as tr:
+		query = await tr.execute("SELECT * FROM alerts WHERE body ILIKE %s",(f"%{shipment[0].id}%",))
+		ob = await query.fetchall()
+
+		assert ob is not None
+
+		assert len(ob) == 1
+		assert ob[0]["title"] == "Shipment dispatched"
+
+	async with get_transaction() as tr:
+		await query_db(
+			tr,
+			'DELETE FROM alerts',
+			()
+		)
 
 
 @pytest.mark.integration
@@ -170,7 +201,7 @@ async def test_alert_excursion(client, setup_transit_valid):
 		).model_dump(mode='json')
 	)
 
-	assert response.status_code == 200
+	assert response.status_code == 201
 
 	async with get_transaction() as tr:
 		shipment = await query_db(
