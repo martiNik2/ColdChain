@@ -105,6 +105,10 @@ async def test_late_shipment_duplicate_alert(client, setup_transit_late):
 
 		assert len(ob) == 2
 
+
+@pytest.mark.integration
+@pytest.mark.anyio
+async def test_alert_no_shipment_readings(client, setup_transit_valid):
 	async with get_transaction() as tr:
 		await query_db(
 			tr,
@@ -112,10 +116,6 @@ async def test_late_shipment_duplicate_alert(client, setup_transit_late):
 			()
 		)
 
-
-@pytest.mark.integration
-@pytest.mark.anyio
-async def test_alert_no_shipment_readings(client, setup_transit_valid):
 	last_reading = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=5)
 
 	async with get_transaction() as tr:
