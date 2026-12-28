@@ -55,6 +55,9 @@ jobs:
           for f in ../db/init/sql/*functions.sql; do
             psql -p 5432 -h 127.0.0.1 -U ci_user -d coldchain_ci -v ON_ERROR_STOP=1 -f "$f"
           done
+          for f in ../db/init/sql/*triggers.sql; do
+            psql -p 5432 -h 127.0.0.1 -U ci_user -d coldchain_ci -v ON_ERROR_STOP=1 -f "$f"
+          done
       
       - name: run integration tests
         env:
