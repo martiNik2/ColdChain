@@ -10,6 +10,10 @@ DECLARE
 BEGIN
 	SELECT * INTO ship FROM shipments WHERE id = NEW.shipment_id AND excursion = false;
 
+	IF NOT FOUND OR COALESCE(ship.excursion, false) THEN
+		RETURN NEW;
+	END IF;
+
 	IF NEW.temperature < 0 THEN
 		UPDATE shipments
 		SET excursion = true
@@ -40,11 +44,11 @@ BEGIN
 			FROM(
 				SELECT time, temperature
 				FROM readings
-				WHERE shipment_id = ship.id AND excursion = false
+				WHERE shipment_id = ship.id
 				ORDER BY time DESC
 				LIMIT 10
 			) AS recent_readings
-			ORDER BY time ASC;
+			ORDER BY time ASC
 		LOOP
 			IF reading.temperature < 2 OR reading.temperature > 8 THEN
 				IF prev_time IS NOT NULL THEN
