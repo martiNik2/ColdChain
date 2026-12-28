@@ -19,7 +19,10 @@ async def client():
 
 
 @pytest.fixture(autouse=True, scope='module')
-async def setup_db():
+async def setup_db(request):
+	if request.node.get_closest_marker("integration") is None:
+		return
+
 	async with get_transaction() as tr:
 		logger = await query_db(
 			tr,
@@ -64,7 +67,10 @@ async def setup_db():
 
 
 @pytest.fixture(autouse=True, scope='module')
-async def setup_transit_late():
+async def setup_transit_late(request):
+	if request.node.get_closest_marker("integration") is None:
+		return
+
 	async with get_transaction() as tr:
 		logger = await query_db(
 			tr,
@@ -125,7 +131,10 @@ async def setup_transit_late():
 
 
 @pytest.fixture(autouse=True, scope='module')
-async def setup_transit_valid():
+async def setup_transit_valid(request):
+	if request.node.get_closest_marker("integration") is None:
+		return
+
 	async with get_transaction() as tr:
 		logger = await query_db(
 			tr,
