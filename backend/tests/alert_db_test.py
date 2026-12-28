@@ -63,7 +63,7 @@ async def setup_transit():
 
 @pytest.mark.integration
 @pytest.mark.anyio
-async def test_late_shipment_alert(setup_transit):
+async def test_late_shipment_alert(client, setup_transit):
 	async with get_transaction() as tr:
 		await query_db(
 			tr,
@@ -95,7 +95,7 @@ async def test_late_shipment_alert(setup_transit):
 
 @pytest.mark.integration
 @pytest.mark.anyio
-async def test_late_shipment_duplicate_alert(setup_transit):
+async def test_late_shipment_duplicate_alert(client, setup_transit):
 	async with get_transaction() as tr:
 		await query_db(
 			tr,
@@ -127,7 +127,7 @@ async def test_late_shipment_duplicate_alert(setup_transit):
 
 @pytest.mark.integration
 @pytest.mark.anyio
-async def test_alert_no_shipment_readings(setup_transit):
+async def test_alert_no_shipment_readings(client, setup_transit):
 	last_reading = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=5)
 
 	async with get_transaction() as tr:
@@ -168,7 +168,7 @@ async def test_alert_no_shipment_readings(setup_transit):
 
 @pytest.mark.integration
 @pytest.mark.anyio
-async def test_alert_no_shipment_readings_duplicate(setup_transit):
+async def test_alert_no_shipment_readings_duplicate(client, setup_transit):
 	async with get_transaction() as tr:
 		await query_db(
 			tr,
