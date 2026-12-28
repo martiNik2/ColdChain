@@ -89,7 +89,7 @@ async def put_shipment(
 	async with d.get_transaction() as tr:
 		updated_shipment = await d.query_db(
 			tr,
-			'SELECT * FROM update_shipment(%s,%s,%s,%s,%s)',
+			'SELECT * FROM update_shipment(%s,%s,%s,%s::REAL,%s)',
 			tuple(shipment.model_dump().values()),
 			Shipment
 		)

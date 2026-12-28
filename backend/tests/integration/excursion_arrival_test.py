@@ -27,7 +27,7 @@ async def test_excursion_arrival_temperature_integration(client, setup_transit_v
 	async with get_transaction() as tr:
 		updated_shipment = await query_db(
 			tr,
-			'SELECT * FROM update_shipment(%s,NULL,%s,%s,NULL)',
+			'SELECT * FROM update_shipment(%s,NULL,%s,%s::REAL,NULL)',
 			(setup_transit_valid[1].id, True, 4.5),
 			Shipment
 		)	
