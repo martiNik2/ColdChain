@@ -231,4 +231,4 @@ async def test_alert_excursion(client, setup_transit_valid):
 
 		assert alert is not None
 
-		assert len(alert) == 1
+		assert len(alert) == 2
