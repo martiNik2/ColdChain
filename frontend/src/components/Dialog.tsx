@@ -1,36 +1,25 @@
-import type { ReactNode } from "react";
-import Button from "./Button";
+import { forwardRef, type ReactNode } from "react";
 
 interface DialogProps {
-	isDialogOpen: boolean
-	onClose: () => void
-	action: (formData: FormData) => void | Promise<void>
 	children: ReactNode
+	toggleDialog: () => void
 }
 
-export default function Dialog({ isDialogOpen, onClose, action, children }: DialogProps) {
-	if (!isDialogOpen) {
-		return null
+const Dialog = forwardRef<HTMLDialogElement, DialogProps>(({ children, toggleDialog }, ref) => {
+	const backdropExit = (e:React.MouseEvent<HTMLDialogElement, MouseEvent>) => {
+		if(e.target === e.currentTarget)
+			toggleDialog()
 	}
 
 	return (
-		<div onClick={onClose} className="h-dvh w-screen fixed inset-0 bg-black/50 flex items-center justify-center">
-			<form
-				onClick={(e) => e.stopPropagation()}
-				action={action}
-				className="w-4/5 max-h-[85dvh] md:max-w-md bg-primary-tint rounded-xl p-4 flex flex-col gap-6">
-				<div>
-					{children}
-				</div>
-				<div className="flex flex-row justify-center gap-4">
-					<Button type="submit">
-						Confirm
-					</Button>
-					<Button OnClick={onClose} className="bg-blue-200 hover:bg-blue-300 active:bg-blue-400 text-black">
-						Back
-					</Button>
-				</div>
-			</form>
-		</div>
+		<dialog
+			ref={ref}
+			onClick={backdropExit}
+			className="w-3/4 px-2 pt-2 pb-6 m-auto rounded-xl border-2 border-active/40 md:max-w-lg"		
+		>
+			{children}
+		</dialog>
 	)
-}
+})
+
+export default Dialog

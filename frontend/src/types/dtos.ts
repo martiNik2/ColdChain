@@ -13,10 +13,10 @@ export type CreateShipmentDTO = {
 
 export type UpdateShipmentDTO = {
 	id: string
-	state: ShipmentState
-	excursion: boolean | null
-	arrival_temperature: number | null
-	release_actor_id: string | null
+	state?: ShipmentState | null
+	excursion?: boolean | null
+	arrival_temperature?: number | null
+	release_actor_id?: string | null
 }
 
 export type UpdateLoggerDTO = {

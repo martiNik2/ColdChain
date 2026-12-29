@@ -8,7 +8,7 @@ interface AlertCardProps {
 
 export default function AlertCard({alert} : AlertCardProps){
 	return (
-		<div className="flex flex-col items-center border-2 border-primary/40 rounded-2xl py-4 px-2 gap-2 bg-primary-tint w-full md:max-w-3xl">
+		<div className="flex flex-col items-center border-2 border-primary/40 rounded-2xl py-4 px-2 gap-6 bg-primary-tint w-full md:max-w-3xl">
 			<div className="text-2xl font-medium">
 				{alert.title}
 			</div>

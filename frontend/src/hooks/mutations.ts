@@ -82,13 +82,13 @@ export const useUpdateShipmentMutation = (token?: string) => {
 			queryClient.invalidateQueries({ queryKey: ['shipments'] })
 			setAlert({
 				title: 'Success!',
-				message: 'Shipment dispatched successfully',
+				message: 'Shipment updated successfully',
 				variant: 'success'
 			})
 		},
 		onError: () => setAlert({
 			title: 'Failure',
-			message: 'Shipment could not be dispatched',
+			message: 'Shipment could not be updated',
 			variant: 'error'
 		})
 	})

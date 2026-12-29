@@ -118,7 +118,7 @@ async def confirm_arrival(logger_id: uuid.UUID = Body(embed=True)):
 
 
 		if shipment[0].excursion:
-			state = 'quarantine'
+			state = 'quarantined'
 		else:
 			state = 'delivered'
 

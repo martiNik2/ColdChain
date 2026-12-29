@@ -6,11 +6,10 @@ import { hasPermission } from "@/utils/auth-utils";
 
 interface LoggerCardProps {
 	logger: Logger
-	setId: (id: string) => void
-	openDialog: (b: boolean) => void	
+	onClick: (id: string) => void
 }
 
-export default function LoggerCard({ logger, openDialog, setId }: LoggerCardProps) {
+export default function LoggerCard({ logger, onClick }: LoggerCardProps) {
 	const {mainRole} = useProfileInfo()
 	const canRecalibrate = hasPermission( { role:mainRole }, "update:loggers")
 
@@ -50,8 +49,7 @@ export default function LoggerCard({ logger, openDialog, setId }: LoggerCardProp
 			</div>
 			<div className="flex flex-row justify-center md:col-span-2">
 				{canRecalibrate && <Button key={logger.id} OnClick={() => {
-					setId(logger.id)
-					openDialog(true)
+					onClick(logger.id)
 				}}>
 					Recalibrate
 				</Button>}

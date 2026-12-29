@@ -3,7 +3,7 @@ import LoggerCard from "../components/LoggerCard";
 import LoadingPage from "./Loading";
 import ErrorPage from "./Error";
 import Button from "../components/Button";
-import { useState } from "react";
+import { useRef, useState, type JSX } from "react";
 import Dialog from "../components/Dialog";
 import { useQuery } from "@tanstack/react-query";
 import { getLoggersRequest } from "../queries/logger-queries";
@@ -15,9 +15,8 @@ import { hasPermission } from "@/utils/auth-utils";
 
 
 export default function LoggersPage() {
-	const [updateLoggerDialog, setUpdateLoggerDialog] = useState(false)
-	const [createLoggerDialog, setCreateLoggerDialog] = useState(false)
 	const [selectedLoggerId, setSelectedLoggerId] = useState<string | null>(null)
+	const [currentDialog, setCurrentDialog] = useState<JSX.Element | null>(null)
 	const auth = useAuth()
 	const {mainRole} = useProfileInfo()
 	const canView = hasPermission({ role:mainRole }, "view:loggers")
@@ -25,6 +24,7 @@ export default function LoggersPage() {
 	const createLoggerMutation = useCreateLoggerMutation(auth.user?.access_token)
 	const canCreate = hasPermission({ role:mainRole }, "create:loggers")
 
+	const dialogRef = useRef<HTMLDialogElement>(null)
 	const {isLoading, data: loggers, error} = useQuery({
 		queryKey:['loggers'],
 		queryFn: () => getLoggersRequest(auth.user?.access_token),
@@ -74,7 +74,7 @@ export default function LoggersPage() {
 	const createLogger = (formData: FormData) => {
 		const date = String(formData.get('calibrationDate') ?? "") 
 		createLoggerMutation.mutate({calibration_date: date})
-		setCreateLoggerDialog(false)
+		toggleDialog()
 	}
 
 	const handleCalibrationConfirm = (formData: FormData) => {
@@ -84,51 +84,85 @@ export default function LoggersPage() {
 
 		const logger = { id: selectedLoggerId, calibration_date: modifiedDate } as UpdateLoggerDTO
 		updateLogger(logger)
-		setUpdateLoggerDialog(false)
+		toggleDialog()
 	}
+
+	const toggleDialog = () => {
+		if (!dialogRef.current)
+			return
+
+		dialogRef.current.hasAttribute("open")
+		? dialogRef.current.close()
+		: dialogRef.current.showModal()
+	}
+
+	const createLoggerDialog = (
+		<form
+		action={createLogger}
+		className="flex flex-col items-center gap-4 px-4 pt-4 pb-6">
+			<h1 className="text-center text-xl font-semibold">Register logger</h1>
+			<label>The date of the last calibration:</label>
+			<input
+				type="date"
+				required
+				name="calibrationDate"
+				className="bg-primary/10 rounded-xl p-2"
+			/>
+			<div className="flex flex-row gap-6 pt-6">
+				<Button OnClick={toggleDialog}>
+					Cancel
+				</Button>
+				<Button type="submit">
+					Confirm
+				</Button>
+			</div>
+		</form>
+	)
+
+	const calibrateLoggerDialog = (
+		<form
+		action={handleCalibrationConfirm}
+		className="flex flex-col items-center gap-4 px-4 pt-4 pb-6">
+			<h1 className="text-center text-xl font-semibold">Update logger</h1>
+			<label>The date of the last calibration:</label>
+			<input
+				key={selectedLoggerId ?? 'input'}
+				type="date"
+				required
+				name="calibrationDate"
+				className="bg-primary/10 rounded-xl p-2"
+			/>
+			<div className="flex flex-row gap-6 pt-6">
+				<Button OnClick={toggleDialog}>
+					Cancel
+				</Button>
+				<Button type="submit">
+					Confirm
+				</Button>
+			</div>
+		</form>
+	)
 
 	return (
 		<>
 		<Dialog
-		isDialogOpen={updateLoggerDialog}
-		onClose={() => {
-			setUpdateLoggerDialog(false)
-			setSelectedLoggerId(null)
-		}}
-		action={handleCalibrationConfirm}>
-				<div className="flex flex-col items-center gap-4 px-4 pt-4 pb-6">
-					<h1 className="text-center text-xl font-semibold">Update logger</h1>
-					<label>The date of the last calibration:</label>
-					<input
-					 	key={selectedLoggerId ?? 'input'}
-						type="date"
-						required
-						name="calibrationDate"
-						className="bg-primary/10 rounded-xl p-2"
-					/>
-				</div>
+			ref={dialogRef}
+			toggleDialog={toggleDialog}
+		>
+		{currentDialog}	
 		</Dialog>
-		<div className="p-4 space-y-8 md:space-y-0 md:grid md:grid-cols-3 md:gap-6">
+		<div className="p-6 space-y-8 md:space-y-0 md:grid md:grid-cols-3 md:gap-6">
 			<div className="flex flex-row justify-between items-center md:col-span-3">
 				<h1 className="text-3xl font-bold">
 					Loggers
 				</h1>
-				<Dialog
-					isDialogOpen={createLoggerDialog}
-					onClose={() => setCreateLoggerDialog(false)}
-					action={createLogger}>
-					<div className="flex flex-col items-center gap-4 px-4 pt-4 pb-6">
-						<h1 className="text-center text-xl font-semibold">Register logger</h1>
-						<label>The date of the last calibration:</label>
-						<input
-							type="date"
-							required
-							name="calibrationDate"
-							className="bg-primary/10 rounded-xl p-2"
-						/>
-					</div>
-				</Dialog>
-				{canCreate && <Button OnClick={() => setCreateLoggerDialog(true)}>
+				
+				{canCreate &&
+				<Button OnClick={() => {
+					setSelectedLoggerId(null)
+					setCurrentDialog(createLoggerDialog)
+					toggleDialog()
+				}}>
 					Register logger
 				</Button>}
 			</div>
@@ -136,10 +170,13 @@ export default function LoggersPage() {
 				loggers.length > 0 ?
 					loggers.map((logger) => (
 						<LoggerCard
+						onClick={() => {
+							setSelectedLoggerId(logger.id)
+							setCurrentDialog(calibrateLoggerDialog)
+							toggleDialog()
+						}}
 						key={logger.id}
 						logger={logger}
-						setId={(id: string) => setSelectedLoggerId(id)}
-						openDialog={() => setUpdateLoggerDialog(true)}
 						/>
 					))
 					: <div className="text-center text-xl md:col-span-3">No loggers available.</div>
