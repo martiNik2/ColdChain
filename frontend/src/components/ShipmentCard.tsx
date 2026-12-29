@@ -8,10 +8,11 @@ import { isoToDisplayDatetimeLocal } from "../utils/date";
 
 interface ShipmentCardProps {
 	shipment: Shipment
-	setId: (id: string) => void
+	onDispatch: (id: string) => void
+	onReceive: (id: string) => void
 }
 
-export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
+export default function ShipmentCard({ shipment, onDispatch, onReceive } : ShipmentCardProps){
 	const expectedArrivalTime = isoToDisplayDatetimeLocal(shipment.expected_arrival)
 	const nav = useNavigate()
 	const { mainRole } = useProfileInfo()
@@ -127,8 +128,13 @@ export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
 				</Button>
 				{shipment.state == 'created'
 				&& (canUpdate && mainRole === 'dispatcher')
-				&& <Button OnClick={()=> setId(shipment.id)}>
+				&& <Button OnClick={() => onDispatch(shipment.id)}>
 					Dispatch
+				</Button>}
+				{shipment.state == 'delivered'
+				&& (canUpdate && mainRole === 'receiver')
+				&& <Button OnClick={()=> onReceive(shipment.id)}>
+					Receive
 				</Button>}
 			</div>
 		</dl>
