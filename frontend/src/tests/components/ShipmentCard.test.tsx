@@ -40,7 +40,7 @@ describe('ShipmentCard', () => {
 		mockUseProfileInfo.mockReturnValue({mainRole: 'receiver'})
 		mockUseNavigate.mockReturnValue(nav)
 		render(
-			<ShipmentCard shipment={testShipment} setId={vi.fn()}/>
+			<ShipmentCard shipment={testShipment} onDispatch={vi.fn()} onReceive={vi.fn()}/>
 		)
 
 		expect(screen.getByText(/quarantined/i)).toBeInTheDocument()
@@ -55,7 +55,7 @@ describe('ShipmentCard', () => {
 	})
 
 	it('tests the dispatch button for dispatchers', async () => {
-		const setId = vi.fn()
+		const onDispatch = vi.fn()
 		const user = userEvent.setup()
 		const createShipment = {
 			...testShipment,
@@ -65,7 +65,7 @@ describe('ShipmentCard', () => {
 		mockUseProfileInfo.mockReturnValue({mainRole: 'dispatcher'})
 
 		render(
-			<ShipmentCard shipment={createShipment} setId={setId}/>
+			<ShipmentCard shipment={createShipment} onDispatch={onDispatch} onReceive={vi.fn()}/>
 		)
 		expect(screen.getByText(/details/i)).toBeInTheDocument()
 
@@ -74,6 +74,6 @@ describe('ShipmentCard', () => {
 
 		await user.click(dispatch)
 
-		expect(setId).toHaveBeenCalledWith(testShipment.id)
+		expect(onDispatch).toHaveBeenCalledWith(testShipment.id)
 	})
 })

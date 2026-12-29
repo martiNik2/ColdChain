@@ -27,21 +27,18 @@ describe('LoggerCard component', () => {
 			active_on_shipment: false,
 			calibration_date: '2026-11-11'
 		} as Logger
-		const openDialog = vi.fn()
-		const setId = vi.fn()
+		const onClick = vi.fn()
 
 		render(<LoggerCard
 			logger={logger}
-			openDialog={openDialog}
-			setId={setId}
+			onClick={onClick}
 		/>)
 
 		expect(screen.getByText('2026-11-11')).toBeInTheDocument()
 
 		await user.click(screen.getByRole('button', { name: 'Recalibrate' }))
 
-		expect(setId).toHaveBeenCalledOnce()
-		expect(openDialog).toHaveBeenCalledOnce()
+		expect(onClick).toHaveBeenCalledOnce()
 	})
 
 	it('checks the permission on the recalibrate button', () =>{
@@ -55,13 +52,11 @@ describe('LoggerCard component', () => {
 			calibration_date: '2026-11-11'
 		} as Logger
 
-		const openDialog = vi.fn()
-		const setId = vi.fn()
+		const onClick = vi.fn()
 
 		render(<LoggerCard
 			logger={logger}
-			openDialog={openDialog}
-			setId={setId}
+			onClick={onClick}
 		/>)
 
 		const button = screen.queryByRole('button', { name: 'Recalibrate' })
