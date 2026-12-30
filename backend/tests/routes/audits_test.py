@@ -89,11 +89,13 @@ async def test_get_audit_entries_integration(client):
 		)
 		assert res.status_code == 200
 
-		body = res.json()
-		returned_audit = AuditEntry.model_validate_json(body)
+		body = res.json()[0]
+		assert len(body) == 1
+
+		returned_audit = AuditEntry.model_validate(body[0])
 
 		assert returned_audit.actor_id == dispatcher_id
-		assert returned_audit.target == shipment_id
+		assert returned_audit.target == str(shipment_id)
 
 	finally:
 		app.dependency_overrides.pop(get_auth_context, None)
