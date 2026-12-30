@@ -35,11 +35,5 @@ async def get_audits(auth: AuthContext = Depends(require_role("admin"))):
 			AuditEntry
 		)
 
-		if not audits:
-			raise HTTPException(
-				status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-				detail="could not retrieve audit entries"
-			)
-
 		return audits
 

@@ -68,7 +68,7 @@ async def test_get_audit_entries_integration(client):
 		audits = await query_db(
 			tr,
 			'SELECT * FROM create_audit(%s,%s,%s,%s)',
-			(dispatcher_id, 'dispatch', shipment_id, 'Shipment was dispatched'),
+			(dispatcher_id, 'dispatch', str(shipment_id), 'Shipment was dispatched'),
 			AuditEntry
 		)
 
@@ -126,7 +126,7 @@ async def test_post_audit_integration(client):
 			'Content-Type': 'application/json',
 			'Authorization' : 'Bearer token'
 		}
-		payload = obj.model_dump_json()
+		payload = obj.model_dump(mode="json")
 		res = await client.post('/audit_entries', headers=headers, json=payload)
 
 		assert res.status_code == 201
