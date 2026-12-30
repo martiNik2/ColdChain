@@ -25,6 +25,7 @@ BEGIN
 	RETURN QUERY
 	SELECT *
 	FROM readings
-	WHERE shipment_id = r_shipment_id;
+	WHERE shipment_id = r_shipment_id
+	ORDER BY time ASC;
 END;
 $$;

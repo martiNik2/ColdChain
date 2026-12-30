@@ -18,3 +18,8 @@ export function isoToDateLocal(date: IsoTimestampString){
 	const parsedIso = parseISO(date)
 	return format(parsedIso, 'PP')
 }
+
+export function isoToReadingsChartDisplay(date: IsoTimestampString){
+	const parsedIso = parseISO(date)
+	return format(parsedIso, 'H:m')
+}

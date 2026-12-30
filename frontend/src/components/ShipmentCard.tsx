@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { useMatch, useNavigate } from "react-router";
 import type { Shipment } from "../types/domain-types";
 import Button from "./Button";
 import { useProfileInfo } from "../hooks/useProfileInfo";
@@ -18,6 +18,7 @@ export default function ShipmentCard({ shipment, onDispatch, onReceive, onReview
 	const nav = useNavigate()
 	const { mainRole } = useProfileInfo()
 	const canUpdate = hasPermission({ role: mainRole}, "update:shipments")
+	const isDetailsPage = Boolean(useMatch('/shipments/:id'))
 
 	let arrivalTemperatureText = shipment.arrival_temperature?.toString() as string | null | undefined
 	let releaseActorIdText = shipment.release_actor_id as string | null | undefined
@@ -124,9 +125,9 @@ export default function ShipmentCard({ shipment, onDispatch, onReceive, onReview
 				</dd>
 			</div>
 			<div className="flex justify-around items-center md:col-span-2 md:justify-center md:gap-8">
-				<Button OnClick={()=> nav(`/shipments/${shipment.id}`)}>
+				{!isDetailsPage && <Button OnClick={()=> nav(`/shipments/${shipment.id}`)}>
 					View details
-				</Button>
+				</Button>}
 				{shipment.state == 'created'
 				&& (canUpdate && mainRole === 'dispatcher')
 				&& <Button OnClick={() => onDispatch(shipment.id)}>
