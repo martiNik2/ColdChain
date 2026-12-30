@@ -1,5 +1,7 @@
 INSERT INTO loggers(id, calibration_date)
 VALUES('cb89d6a3-31b6-44ac-9d24-a7e9bcb1d80f', '2026-11-28');
+INSERT INTO loggers(id, calibration_date)
+VALUES('cccccccc-31b6-44ac-9d24-a7e9bcb1d80f', '2026-11-28');
 -- SELECT NULL FROM create_logger('2026-12-12');
 -- SELECT NULL FROM create_logger('2026-10-21');
 -- SELECT NULL FROM create_logger('2026-09-30');
@@ -13,6 +15,18 @@ VALUES('cb89d6a3-31b6-44ac-9d24-a7e9bcb1d80f', '2026-11-28');
 -- SELECT NULL FROM create_logger('2026-03-10');
 -- SELECT NULL FROM create_logger('2026-01-01');
 
+INSERT INTO shipments(logger_id, product, lots, doses, origin, destination, expected_arrival, state, arrival_temperature)
+VALUES(
+	'cccccccc-31b6-44ac-9d24-a7e9bcb1d80f',
+	'Comirnaty 30mcg/0.3mL',
+	'23t,45h',
+	100::SMALLINT,
+	'central-store',
+	'pharmacy-2',
+	NOW() + INTERVAL '12 hours',
+	'quarantined',
+	-1.2::REAL
+);
 
 -- SELECT NULL FROM create_shipment(
 --     'Comirnaty 30mcg/0.3mL',
