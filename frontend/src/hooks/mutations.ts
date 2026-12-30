@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { CreateShipmentDTO, UpdateLoggerDTO, UpdateShipmentDTO } from "../types/dtos"
+import type { CreateAuditDTO, CreateShipmentDTO, UpdateLoggerDTO, UpdateShipmentDTO } from "../types/dtos"
 import { createLoggerRequest, updateLoggerRequest } from "../queries/logger-queries"
 import { createShipmentsRequest, updateShipmentsRequest } from "../queries/shipment-queries"
 import { useAlert } from "./useAlert"
@@ -77,18 +77,19 @@ export const useUpdateShipmentMutation = (token?: string) => {
 	const setAlert = useAlert.getState().setAlert
 
 	return useMutation({
-		mutationFn: (shipment: UpdateShipmentDTO) => updateShipmentsRequest(shipment, token),
+		mutationFn: ({shipment, audit}: {shipment: UpdateShipmentDTO, audit?: CreateAuditDTO}) =>
+			updateShipmentsRequest(shipment, audit, token),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['shipments'] })
 			setAlert({
 				title: 'Success!',
-				message: 'Shipment dispatched successfully',
+				message: 'Shipment updated successfully',
 				variant: 'success'
 			})
 		},
 		onError: () => setAlert({
 			title: 'Failure',
-			message: 'Shipment could not be dispatched',
+			message: 'Shipment could not be updated',
 			variant: 'error'
 		})
 	})

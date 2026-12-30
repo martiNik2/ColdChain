@@ -8,6 +8,7 @@ import ErrorPage from "./pages/Error";
 import { useAlert } from "./hooks/useAlert";
 import Alert from "./components/Alert";
 import AlertsPage from "./pages/Alerts";
+import ShipmentDetails from "./pages/ShipmentDetails";
 
 export default function App() {
 	const alert = useAlert((state)=> state.alert)
@@ -25,8 +26,11 @@ export default function App() {
 			<main className="min-h-screen">
 				<Routes>
 					<Route path="/" element={<HomePage/>}/>	
-					<Route path="/shipments" element={<ShipmentsPage/>}/>	
-					<Route path="/shipments/create" element={<CreateShipmentPage/>}/>	
+					<Route path="/shipments">	
+					 	<Route index element={<ShipmentsPage />} />
+						<Route path="/shipments/create" element={<CreateShipmentPage />} />	
+						<Route path="/shipments/:id" element={<ShipmentDetails />} />	
+					</Route>
 					<Route path="/loggers" element={<LoggersPage/>}/>	
 					<Route path="/alerts" element={<AlertsPage/>}/>	
 					<Route path="/*" element={

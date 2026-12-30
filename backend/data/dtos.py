@@ -23,7 +23,7 @@ class CreateShipmentDTO(BaseModel):
 
 class UpdateShipmentDTO(BaseModel):
 	id: uuid.UUID
-	state: ShipmentState
+	state: ShipmentState | None = None
 	excursion: bool | None = None
 	arrival_temperature: float | None = None
 	release_actor_id: uuid.UUID | None = None
@@ -37,3 +37,9 @@ class CreateReadingDTO(BaseModel):
 	logger_id: uuid.UUID
 	time: AwareDatetime
 	temperature: float
+
+class CreateAuditDTO(BaseModel):
+	actor_id: uuid.UUID
+	action: str
+	target: str
+	description: str

@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { useMatch, useNavigate } from "react-router";
 import type { Shipment } from "../types/domain-types";
 import Button from "./Button";
 import { useProfileInfo } from "../hooks/useProfileInfo";
@@ -8,14 +8,17 @@ import { isoToDisplayDatetimeLocal } from "../utils/date";
 
 interface ShipmentCardProps {
 	shipment: Shipment
-	setId: (id: string) => void
+	onDispatch: (id: string) => void
+	onReceive: (id: string) => void
+	onReview: (id: string) => void
 }
 
-export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
+export default function ShipmentCard({ shipment, onDispatch, onReceive, onReview } : ShipmentCardProps){
 	const expectedArrivalTime = isoToDisplayDatetimeLocal(shipment.expected_arrival)
 	const nav = useNavigate()
 	const { mainRole } = useProfileInfo()
 	const canUpdate = hasPermission({ role: mainRole}, "update:shipments")
+	const isDetailsPage = Boolean(useMatch('/shipments/:id'))
 
 	let arrivalTemperatureText = shipment.arrival_temperature?.toString() as string | null | undefined
 	let releaseActorIdText = shipment.release_actor_id as string | null | undefined
@@ -122,13 +125,23 @@ export default function ShipmentCard({ shipment, setId} : ShipmentCardProps){
 				</dd>
 			</div>
 			<div className="flex justify-around items-center md:col-span-2 md:justify-center md:gap-8">
-				<Button OnClick={()=> nav(`/shipments/${shipment.id}`)}>
+				{!isDetailsPage && <Button OnClick={()=> nav(`/shipments/${shipment.id}`)}>
 					View details
-				</Button>
+				</Button>}
 				{shipment.state == 'created'
 				&& (canUpdate && mainRole === 'dispatcher')
-				&& <Button OnClick={()=> setId(shipment.id)}>
+				&& <Button OnClick={() => onDispatch(shipment.id)}>
 					Dispatch
+				</Button>}
+				{shipment.state == 'delivered'
+				&& (canUpdate && mainRole === 'receiver')
+				&& <Button OnClick={()=> onReceive(shipment.id)}>
+					Receive
+				</Button>}
+				{shipment.state == 'quarantined'
+				&& (canUpdate && mainRole === 'quality_officer')
+				&& <Button OnClick={()=> onReview(shipment.id)}>
+					Review
 				</Button>}
 			</div>
 		</dl>

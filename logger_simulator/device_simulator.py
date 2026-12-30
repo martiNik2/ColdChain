@@ -58,10 +58,10 @@ async def run_simulator(
 				if body["active_on_shipment"] == True:
 					break
 
-			print('not active')
+			print('logger not yet active')
 			await asyncio.sleep(60)
 
-		print('we active baby')
+		print('The logger will begin posting readings')
 
 	now = datetime.datetime.now(datetime.timezone.utc)
 	current_temp = 4.5
@@ -92,6 +92,14 @@ async def run_simulator(
 				label="LIVE",
 			)
 			sent += 1
+
+		response = await client.post(
+			f"{base_url.rstrip('/')}/loggers/confirm_arrival",
+			json={"logger_id":api_key}
+		)
+
+		print(response.status_code)
+		print('shipment has reached destination')
 
 
 def main() -> None:

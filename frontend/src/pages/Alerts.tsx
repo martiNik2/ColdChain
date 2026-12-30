@@ -57,8 +57,14 @@ export default function AlertsPage(){
 	}
 
 	return (
-		<div className="p-4 flex flex-col gap-4 items-center">
-			{alerts.map((alert)=><AlertCard key={alert.id} alert={alert} />)}
+		<div className="p-6 space-y-4">
+			<div className="text-3xl font-bold">Alerts</div>
+			<div className="flex flex-col gap-4 items-center">
+				{ alerts.length > 0
+				? alerts.map((alert)=><AlertCard key={alert.id} alert={alert} />)
+				: <div className="pt-4 text-2xl">No alerts received.</div>
+				}
+			</div>
 		</div>
 	)
 }
