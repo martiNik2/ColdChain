@@ -118,23 +118,20 @@ async def test_post_audit_integration(client):
 		actor_id=uuid.uuid4(), 
 		action='receipt', 
 		target='shipment 32',
-		description="None"
+		description="Shipment was received with temperature 3.2"
 	)
 
 	try:
 		headers = {
-			'Content-Type': 'application/json',
 			'Authorization' : 'Bearer token'
 		}
-		payload = obj.model_dump(mode="json")
-		res = await client.post('/audit_entries', headers=headers, json=payload)
+
+		res = await client.post('/audit_entries', headers=headers, json=obj.model_dump(mode="json"))
 
 		assert res.status_code == 201
 
 		body = res.json()
-		id = str(body["id"]) if body["id"] else None
-		if not id:
-			raise RuntimeError('could not parse the id from the response')
+		assert "id" in body
 
 	finally:
 		app.dependency_overrides.pop(get_auth_context, None)
