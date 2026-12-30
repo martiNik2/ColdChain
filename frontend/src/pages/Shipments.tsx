@@ -110,7 +110,6 @@ export default function ShipmentsPage(){
 			return
 
 		const temperature = Number(raw)
-		console.log({ selectedShipmentId, raw: formData.get('temperature'), temperature })
 
 		shipmentMutation.mutate({
 			shipment:{
@@ -129,11 +128,8 @@ export default function ShipmentsPage(){
 		if (!selectedShipmentId || rawDecision === null || rawJustification === null)
 			return
 
-		console.log(rawDecision)
 		const decision = String(rawDecision) as ShipmentState
-		console.log(decision)
 		const justification = String(rawJustification)
-		console.log(decision, justification)
 
 		shipmentMutation.mutate({
 			shipment: {
