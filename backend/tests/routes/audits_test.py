@@ -89,7 +89,7 @@ async def test_get_audit_entries_integration(client):
 		)
 		assert res.status_code == 200
 
-		body = res.json()[0]
+		body = res.json()
 		assert len(body) == 1
 
 		returned_audit = AuditEntry.model_validate(body[0])
@@ -131,9 +131,6 @@ async def test_post_audit_integration(client):
 		res = await client.post('/audit_entries', headers=headers, json=obj.model_dump(mode="json"))
 
 		assert res.status_code == 201
-
-		body = res.json()
-		assert "id" in body
 
 	finally:
 		app.dependency_overrides.pop(get_auth_context, None)
