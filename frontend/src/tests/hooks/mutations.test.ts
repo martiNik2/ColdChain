@@ -112,10 +112,10 @@ describe('update shipment mutation', ()=>{
 			id: '324243',
 			state: 'in-transit'
 		} as UpdateShipmentDTO
-		result.current.mutate(dto)
+		result.current.mutate({shipment: dto})
 
 		await waitFor(() => expect(result.current.isSuccess).toBe(true))
-		expect(updateShipmentsRequest).toHaveBeenCalledWith(dto, 'token')
+		expect(updateShipmentsRequest).toHaveBeenCalledWith(dto, undefined, 'token')
 		expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: ['shipments'] })
 	})
 
@@ -129,10 +129,10 @@ describe('update shipment mutation', ()=>{
 		const dto = {
 			field: 'adsfas'
 		} as unknown as UpdateShipmentDTO
-		result.current.mutate(dto)
+		result.current.mutate({shipment: dto})
 
 		await waitFor(() => expect(result.current.isError).toBe(true))
-		expect(updateShipmentsRequest).toHaveBeenCalledWith(dto, 'token')
+		expect(updateShipmentsRequest).toHaveBeenCalledWith(dto, undefined, 'token')
 		expect(invalidateSpy).not.toHaveBeenCalled()
 	})
 })
