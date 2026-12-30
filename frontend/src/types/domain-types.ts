@@ -27,6 +27,7 @@ export type AuditEntry = {
 	actorId: string,
 	action: string,
 	target: string,
+	description?: string,
 	timestamp: IsoTimestampString
 }
 
