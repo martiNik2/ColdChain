@@ -13,6 +13,11 @@ import { useProfileInfo } from "../hooks/useProfileInfo"
 import ShipmentFilter from "../components/ShipmentFilter"
 import ShipmentsOverview from "../components/ShipmentsOverview"
 import { hasPermission } from "@/utils/auth-utils"
+import type { ShipmentState } from "@/types/domain-types"
+import type { CreateAuditDTO, UpdateShipmentDTO } from "@/types/dtos"
+import DispatchShipmentDialog from "@/dialogs/DispatchShipment"
+import ReceiveShipmentDialog from "@/dialogs/ReceiveShipment"
+import ReviewShipmentDialog from "@/dialogs/ReviewShipment"
 
 
 
@@ -26,7 +31,7 @@ export default function ShipmentsPage(){
 	const shipmentMutation = useUpdateShipmentMutation(auth.user?.access_token)
 	const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null)
 	const [stateFilter, setStateFilter] = useState<string | undefined>(undefined)
-	const [currentDialog, setCurrentDialog] = useState<'receive' | 'dispatch' | null>(null)
+	const [currentDialog, setCurrentDialog] = useState<'receive' | 'dispatch' | 'review' | null>(null)
 	const isReceiver = mainRole?.toLowerCase() === 'receiver'
 	const dialogRef = useRef<HTMLDialogElement>(null)
 	const shipmentFilter = useMemo<string | undefined>(()=>{
@@ -89,8 +94,10 @@ export default function ShipmentsPage(){
 			return
 
 		shipmentMutation.mutate({
-			id: selectedShipmentId,
-			state: 'in-transit'
+			shipment: {
+				id: selectedShipmentId,
+				state: 'in-transit'
+			}
 		})
 
 		toggleDialog()
@@ -106,51 +113,46 @@ export default function ShipmentsPage(){
 		console.log({ selectedShipmentId, raw: formData.get('temperature'), temperature })
 
 		shipmentMutation.mutate({
-			id: selectedShipmentId,
-			arrival_temperature: temperature
+			shipment:{
+				id: selectedShipmentId,
+				arrival_temperature: temperature
+			}
 		})
 		
 		toggleDialog()
 		setSelectedShipmentId(null)
 	}
 
-	const dispatchDialog = (
-		<form action={dispatchAction} className="flex flex-col p-4 pb-4 text-center text-xl items-center">
-			<div className="text-center">
-				Are you sure you want to dispatch this shipment?
-			</div>
-			<div className="flex flex-row gap-6 pt-6">
-				<Button OnClick={toggleDialog}>
-					Cancel
-				</Button>
-				<Button type="submit">
-					Confirm
-				</Button>
-			</div>
-		</form>
-	)
+	const reviewAction = (formData: FormData) => {
+		const rawDecision = formData.get('decision')
+		const rawJustification = formData.get('justification')
+		if (!selectedShipmentId || rawDecision === null || rawJustification === null)
+			return
 
-	const receiveDialog = (
-		<form action={receiveAction} className="flex flex-col p-4 pb-4 text-center text-xl items-center">
-			<div className="flex flex-col gap-4 items-center">
-				<label className="text-center">Enter the receipt temperature</label>
-				<input
-					className="p-1 rounded-xl border border-active/50 w-3/4 max-w-xl"
-					name="temperature"
-					type="number"
-					required
-					step={0.01}/>
-			</div>
-			<div className="flex flex-row gap-6 pt-6">
-				<Button OnClick={toggleDialog}>
-					Cancel
-				</Button>
-				<Button type="submit">
-					Confirm
-				</Button>
-			</div>
-		</form>
-	)
+		console.log(rawDecision)
+		const decision = String(rawDecision) as ShipmentState
+		console.log(decision)
+		const justification = String(rawJustification)
+		console.log(decision, justification)
+
+		shipmentMutation.mutate({
+			shipment: {
+				id: selectedShipmentId,
+				state: decision,
+				release_actor_id: auth.user?.profile.sub as string
+			} as UpdateShipmentDTO,
+			audit:{
+				actor_id: auth.user?.profile.sub as string,
+				action: decision,
+				target: selectedShipmentId,
+				description: justification
+			} as CreateAuditDTO
+		})
+		
+		toggleDialog()
+		setSelectedShipmentId(null)
+	}
+
 
 	let activeShipments = shipments.filter((element)=> {
 		if (stateFilter===undefined || stateFilter==='')
@@ -162,8 +164,12 @@ export default function ShipmentsPage(){
 	return (
 		<>
 		<Dialog ref={dialogRef} toggleDialog={toggleDialog}>
-			{currentDialog === 'dispatch' && dispatchDialog}	
-			{currentDialog === 'receive' && receiveDialog}	
+			{currentDialog === 'dispatch' &&
+			<DispatchShipmentDialog dispatchAction={dispatchAction} toggleDialog={toggleDialog}/>}	
+			{currentDialog === 'receive'
+			&& <ReceiveShipmentDialog receiveAction={receiveAction} toggleDialog={toggleDialog}/>}	
+			{currentDialog === 'review'
+			&& <ReviewShipmentDialog reviewAction={reviewAction} toggleDialog={toggleDialog}/>}	
 		</Dialog>
 		<div className="p-6">
 			<div className="flex flex-col gap-6 pb-8 items-center">
@@ -185,19 +191,24 @@ export default function ShipmentsPage(){
 				? activeShipments.map(
 					(shipment)=>
 					<ShipmentCard
-					key={shipment.id}
-					shipment={shipment}
-					onDispatch={(id) => {
-						setCurrentDialog('dispatch')
-						setSelectedShipmentId(id)
-						toggleDialog()
-					}}
-					onReceive={(id) => {
-						setCurrentDialog('receive')
-						setSelectedShipmentId(id)
-						toggleDialog()
-					}}/>
-
+						key={shipment.id}
+						shipment={shipment}
+						onDispatch={(id) => {
+							setCurrentDialog('dispatch')
+							setSelectedShipmentId(id)
+							toggleDialog()
+						}}
+						onReceive={(id) => {
+							setCurrentDialog('receive')
+							setSelectedShipmentId(id)
+							toggleDialog()
+						}}
+						onReview={(id) => {
+							setCurrentDialog('review')
+							setSelectedShipmentId(id)
+							toggleDialog()
+						}}
+					/>
 				)
 				: <div className="text-center text-xl md:col-span-3">
 					No shipments available.

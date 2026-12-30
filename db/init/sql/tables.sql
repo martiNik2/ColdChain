@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS audit_entries(
 	actor_id UUID NOT NULL,
 	action TEXT NOT NULL,
 	target TEXT NOT NULL,
+	description TEXT,
 	time TIMESTAMPTZ DEFAULT now()
 );
 

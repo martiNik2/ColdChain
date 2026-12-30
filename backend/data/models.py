@@ -50,4 +50,5 @@ class AuditEntry(BaseModel):
 	actor_id: uuid.UUID
 	action: str
 	target: str
+	description: str | None = None
 	time: AwareDatetime

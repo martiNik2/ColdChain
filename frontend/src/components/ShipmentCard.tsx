@@ -10,9 +10,10 @@ interface ShipmentCardProps {
 	shipment: Shipment
 	onDispatch: (id: string) => void
 	onReceive: (id: string) => void
+	onReview: (id: string) => void
 }
 
-export default function ShipmentCard({ shipment, onDispatch, onReceive } : ShipmentCardProps){
+export default function ShipmentCard({ shipment, onDispatch, onReceive, onReview } : ShipmentCardProps){
 	const expectedArrivalTime = isoToDisplayDatetimeLocal(shipment.expected_arrival)
 	const nav = useNavigate()
 	const { mainRole } = useProfileInfo()
@@ -135,6 +136,11 @@ export default function ShipmentCard({ shipment, onDispatch, onReceive } : Shipm
 				&& (canUpdate && mainRole === 'receiver')
 				&& <Button OnClick={()=> onReceive(shipment.id)}>
 					Receive
+				</Button>}
+				{shipment.state == 'quarantined'
+				&& (canUpdate && mainRole === 'quality_officer')
+				&& <Button OnClick={()=> onReview(shipment.id)}>
+					Review
 				</Button>}
 			</div>
 		</dl>

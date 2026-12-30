@@ -29,3 +29,10 @@ export type CreateAlertDTO = {
 	body: string
 	target_site: string
 }
+
+export type CreateAuditDTO = {
+	actor_id: string
+	action: string
+	target: string
+	description: string
+}

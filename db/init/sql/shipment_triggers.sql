@@ -3,7 +3,7 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
 BEGIN
-	IF NEW.arrival_temperature IS NOT NULL THEN
+	IF NEW.arrival_temperature IS NOT NULL AND NEW.arrival_temperature IS DISTINCT FROM OLD.arrival_temperature THEN
 		IF NEW.arrival_temperature < 2 OR NEW.arrival_temperature > 8 OR NEW.excursion = true THEN
 			NEW.state := 'quarantined';
 		ELSE

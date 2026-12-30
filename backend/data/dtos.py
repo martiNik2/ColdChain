@@ -37,3 +37,9 @@ class CreateReadingDTO(BaseModel):
 	logger_id: uuid.UUID
 	time: AwareDatetime
 	temperature: float
+
+class CreateAuditDTO(BaseModel):
+	actor_id: uuid.UUID
+	action: str
+	target: str
+	description: str
