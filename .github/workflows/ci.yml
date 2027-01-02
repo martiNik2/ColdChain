@@ -67,7 +67,9 @@ jobs:
           POSTGRES_USER: ci_user
           POSTGRES_PASSWORD: ci_password
           PYTHONPATH: .
-        run: coverage run -m pytest -m integration -v coverage report -m
+        run: |
+          pytest -m integration -v
+          pytest --cov=. --cov-report=term-missing
 
   frontend-tests:
     name: frontend tests by vitest
