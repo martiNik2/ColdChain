@@ -69,6 +69,8 @@ jobs:
           PYTHONPATH: .
         run: pytest -m integration -v
 
+      - name: run coverage
+        run: pytest --cov=. --cov-report=term-missing
   frontend-tests:
     name: frontend tests by vitest
     runs-on: ubuntu-latest
